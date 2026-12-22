@@ -5,12 +5,17 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
+import com.lukeneedham.wallet.data.CalendarEventLauncher
 import com.lukeneedham.wallet.data.PdfPageRenderer
 import com.lukeneedham.wallet.data.TicketCodeImages
 import com.lukeneedham.wallet.data.TicketFiles
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketCalendarEvents
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketLink
+import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.calendar_event_description
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +24,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.getString
 
 /**
  * Loads the ticket [ticketId], draws its PDF and cuts its QR codes and barcodes out of the file. A ticket that is edited updates in
@@ -30,6 +37,7 @@ class TicketViewModel(
     private val files: TicketFiles,
     private val pdfPageRenderer: PdfPageRenderer,
     private val codeImages: TicketCodeImages,
+    private val calendar: CalendarEventLauncher,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TicketUiState())
@@ -92,6 +100,16 @@ class TicketViewModel(
                 }
             }
             _uiState.update { it.copy(codeImages = pictures) }
+        }
+    }
+
+    /** Opens the calendar app on an event for the ticket, with the link that opens the ticket in the app in its description. */
+    fun addToCalendar() {
+        val ticket = _uiState.value.item?.ticket ?: return
+        viewModelScope.launch {
+            val description = getString(Res.string.calendar_event_description, TicketLink.url(ticket.uid))
+            val event = TicketCalendarEvents.of(ticket, description, TimeZone.currentSystemDefault())
+            _uiState.update { it.copy(isCalendarMissing = !calendar.add(event)) }
         }
     }
 

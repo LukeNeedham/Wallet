@@ -1,0 +1,17 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241s3hViwgr9HGvyZE",
+  "description": "- **Ticket page redesigned**: the toolbar now only has the back arrow and the edit pencil. The title is below it, big and aligned to the left, with the type under it; the other lines (details, tickets, places) are aligned to the left edge too instead of being indented under the old toolbar title.\n- **Add to calendar**: on the same row as the date and time, at the right edge, a calendar icon button opens the phone's calendar app on a new event, ready to save: the title, the date and time in the **time zone of the place** (the start of a journey; the phone's zone for a show), the end (the arrival of a journey, otherwise one hour later), the place (the venue, or where the journey starts) and, in the description, a link to the ticket. A ticket with no time becomes an all-day event. If the phone has no calendar app, the row says so. (An insert-event intent, which needs no permission, rather than a shared ICS file.)\n- **Deep link**: the link in the description is `https://www.lukeneedham.com/applink/wallet/ticket/<uuid>`. Tapping it opens Wallet on that ticket, also when the app was closed; a link to a ticket that is not on this phone opens nothing. The manifest has an `autoVerify` filter for `/applink/wallet/ticket/`, and the Wallet entry in `assetlinks.json` is in the matching PR of the personal website.\n- **Random ticket ids**: every ticket now has a random `uid` (a UUID), used in the link instead of the database id, which is reused after the data is cleared. Database migration 5 to 6 gives every saved ticket one.\n- **Links are no longer taken for files**: an https link that opens the app is no longer treated as a shared file.\n- The pin buttons that open Google Maps (for a venue and for each end of a journey) stay as they were.\n- `readme.yml` describes the new button and link.",
+  "testing": [
+    "Open a ticket from Upcoming: the toolbar has only the back arrow and the pencil, and the title is below it, large and aligned to the left.",
+    "Check that the type, the date and time, the details and the places are all aligned to the left edge, like the title.",
+    "On the row with the date and time there is a calendar icon at the right edge of the screen. Tap it: the calendar app opens on a new event with the ticket's title, the right date and time, the place, and a description that has a link starting with https://www.lukeneedham.com/applink/wallet/ticket/.",
+    "For a bus or train ticket with a journey to another time zone, check that the event starts at the ticket's time in the time zone of the departure place and ends at the arrival time.",
+    "Open a ticket that has no time: the calendar event is an all-day event on the ticket's date.",
+    "Save the event, close Wallet completely, open the event in the calendar and tap the link in its description: Wallet opens on that ticket (Android may ask once whether to open the link with Wallet).",
+    "With Wallet open on another page, tap the link again: the ticket opens on top, and back returns to the page you were on.",
+    "Tap a ticket link whose last part you changed: nothing opens and Wallet stays where it was.",
+    "Tap the pin next to a venue or a journey place: Google Maps still opens.",
+    "Share a PDF to Wallet from a file manager: it still opens the Add ticket page."
+  ]
+}

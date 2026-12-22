@@ -13,9 +13,11 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.lukeneedham.common.ui.navBackTransition
 import com.lukeneedham.common.ui.navForwardTransition
 import com.lukeneedham.common.ui.navPredictiveBackTransition
+import com.lukeneedham.wallet.data.TicketLinkResolver
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import org.koin.compose.koinInject
 
 /**
  * Saving the back stack needs every route registered: iOS and the web have no reflection to find them. A new [Route] member is
@@ -39,14 +41,20 @@ private val backStackConfig = SavedStateConfiguration {
 }
 
 /**
- * Owns the back stack and the [NavDisplay]. Called only by [Root]. Each address in [sharedUris] opens the page that adds that file,
+ * Owns the back stack and the [NavDisplay]. Called only by [Root]. Each address in [sharedUris] opens the page that adds that file, each link in
+ * [ticketLinks] opens the ticket it names,
  * and [onPickFile] opens the system file picker, whose answer comes back through [sharedUris] too.
  */
 @Composable
-fun AppNavigation(sharedUris: Flow<String>, onPickFile: () -> Unit) {
+fun AppNavigation(sharedUris: Flow<String>, ticketLinks: Flow<String>, onPickFile: () -> Unit) {
     val backStack = rememberNavBackStack(backStackConfig, Route.Upcoming)
+    val linkResolver = koinInject<TicketLinkResolver>()
     LaunchedEffect(backStack) {
         sharedUris.collect { uri -> backStack.add(Route.Import(uri)) }
+    }
+    LaunchedEffect(backStack) {
+        // A link to a ticket that is not on this phone opens nothing
+        ticketLinks.collect { link -> linkResolver.ticketIdOf(link)?.let { id -> backStack.add(Route.Ticket(id)) } }
     }
 
     NavDisplay(

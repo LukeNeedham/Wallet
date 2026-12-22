@@ -30,6 +30,18 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
 
+            <!-- https://www.lukeneedham.com/applink/wallet/ticket/<uid>: opens that ticket, as from the description of a calendar event. autoVerify needs
+                 https://www.lukeneedham.com/.well-known/assetlinks.json to list this app (PersonalWebsite repo) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="www.lukeneedham.com"
+                    android:pathPrefix="/applink/wallet/ticket/" />
+            </intent-filter>
+
             <!-- "Open with" from a file manager -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
