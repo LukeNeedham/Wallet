@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A placeholder: a white diamond inside the safe zone. Replace it with the app's own icon. app-icon.png at the repo root
-     is rendered from this by CI (docs/app-icon.md in ci-workflows). -->
+<!-- A ticket with a torn-off stub, inside the safe zone. app-icon.png at the repo root is rendered from this by CI
+     (docs/app-icon.md in ci-workflows). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -8,5 +8,6 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,30L78,54L54,78L30,54Z" />
+        android:fillType="evenOdd"
+        android:pathData="M28,36H58A4,4 0 0 0 66,36H80A4,4 0 0 1 84,40V68A4,4 0 0 1 80,72H66A4,4 0 0 0 58,72H28A4,4 0 0 1 24,68V40A4,4 0 0 1 28,36Z M32,46H52V50H32Z M32,56H46V60H32Z M61,44H63V48H61Z M61,52H63V56H61Z M61,60H63V64H61Z M70,46H78V54H70Z" />
 </vector>

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.TicketKind
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ImageBitmap
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.import_analyzing
 import com.lukeneedham.wallet.generated.resources.import_check
@@ -56,6 +58,7 @@ internal fun ImportPageContent(
     onTimeChange: (String) -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit,
+    onRenderPdfRegion: suspend (pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
     val theme = AppTheme.current
     Column(
@@ -83,6 +86,7 @@ internal fun ImportPageContent(
                         fileUri = state.fileUri,
                         title = state.title,
                         pdfPages = state.pdfPages,
+                        renderPdfRegion = onRenderPdfRegion,
                     )
                 }
                 Fields(
@@ -202,6 +206,7 @@ private fun Preview() {
             onTimeChange = {},
             onSave = {},
             onBack = {},
+            onRenderPdfRegion = { _, _, _ -> null },
         )
     }
 }
@@ -217,6 +222,7 @@ private fun PreviewFailed() {
             onTimeChange = {},
             onSave = {},
             onBack = {},
+            onRenderPdfRegion = { _, _, _ -> null },
         )
     }
 }

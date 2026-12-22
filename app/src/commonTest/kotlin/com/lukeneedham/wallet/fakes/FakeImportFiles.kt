@@ -1,5 +1,6 @@
 package com.lukeneedham.wallet.fakes
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import com.lukeneedham.wallet.data.PdfPageRenderer
 import com.lukeneedham.wallet.data.StagedTicket
@@ -33,6 +34,9 @@ class FakeTicketTextExtractor(private val text: String) : TicketTextExtractor {
 
 class FakePdfPageRenderer : PdfPageRenderer {
     override suspend fun render(fileName: String, widthPx: Int, maxPages: Int): List<ImageBitmap> = emptyList()
+
+    override suspend fun renderRegion(fileName: String, pageIndex: Int, fullWidthPx: Int, region: Rect): ImageBitmap =
+        error("The tests do not zoom")
 }
 
 class FakeTicketFiles : TicketFiles {

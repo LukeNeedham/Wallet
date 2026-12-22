@@ -11,5 +11,10 @@ import org.koin.core.parameter.parametersOf
 fun TicketPage(ticketId: Long, onBack: () -> Unit) {
     val viewModel = koinViewModel<TicketViewModel>(parameters = { parametersOf(ticketId) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    TicketPageContent(state = state, onBack = onBack, onPageShown = viewModel::onPageShown)
+    TicketPageContent(
+        state = state,
+        onBack = onBack,
+        onPageShown = viewModel::onPageShown,
+        onRenderPdfRegion = viewModel::renderPdfRegion,
+    )
 }

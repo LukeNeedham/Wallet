@@ -48,6 +48,7 @@ private fun ImportPageScreenshot() {
             onTimeChange = {},
             onSave = {},
             onBack = {},
+            onRenderPdfRegion = { _, _, _ -> null },
         )
     }
 }

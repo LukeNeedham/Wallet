@@ -18,6 +18,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.TextStyle
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ internal fun TicketPageContent(
     state: TicketUiState,
     onBack: () -> Unit,
     onPageShown: (Int) -> Unit,
+    onRenderPdfRegion: suspend (ticketId: Long, pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
     val theme = AppTheme.current
     Column(
@@ -102,6 +105,7 @@ internal fun TicketPageContent(
                         fileUri = item.fileUri,
                         title = item.ticket.title,
                         pdfPages = if (item.ticket.kind == TicketKind.Pdf) state.pdfPages[item.ticket.id] else null,
+                        renderPdfRegion = { page, width, region -> onRenderPdfRegion(item.ticket.id, page, width, region) },
                     )
                 }
             }
@@ -133,6 +137,7 @@ private fun Preview() {
             ),
             onBack = {},
             onPageShown = {},
+            onRenderPdfRegion = { _, _, _, _ -> null },
         )
     }
 }
@@ -140,5 +145,12 @@ private fun Preview() {
 @Preview
 @Composable
 private fun PreviewLoading() {
-    AppTheme { TicketPageContent(state = TicketUiState(), onBack = {}, onPageShown = {}) }
+    AppTheme {
+        TicketPageContent(
+            state = TicketUiState(),
+            onBack = {},
+            onPageShown = {},
+            onRenderPdfRegion = { _, _, _, _ -> null },
+        )
+    }
 }

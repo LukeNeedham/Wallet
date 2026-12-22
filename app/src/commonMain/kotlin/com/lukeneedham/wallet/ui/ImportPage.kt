@@ -23,5 +23,6 @@ fun ImportPage(sourceUri: String, onDone: () -> Unit) {
         onTimeChange = viewModel::onTimeChange,
         onSave = viewModel::onSave,
         onBack = onDone,
+        onRenderPdfRegion = viewModel::renderPdfRegion,
     )
 }

@@ -57,16 +57,20 @@ internal fun TicketRow(ticket: Ticket, onClick: () -> Unit, modifier: Modifier =
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            BasicText(
-                text = ticketWhenText(ticket.date, ticket.time),
-                modifier = Modifier.padding(top = 2.dp),
-                style = TextStyle(
-                    color = theme.colors.text.secondary,
-                    fontFamily = theme.typefaces.body,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                ),
+            val whenStyle = TextStyle(
+                color = theme.colors.text.secondary,
+                fontFamily = theme.typefaces.body,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
             )
+            BasicText(
+                text = ticketDateText(ticket.date),
+                modifier = Modifier.padding(top = 2.dp),
+                style = whenStyle,
+            )
+            ticket.time?.let { time ->
+                BasicText(text = time.toString(), style = whenStyle)
+            }
         }
     }
 }
