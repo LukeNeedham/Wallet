@@ -119,6 +119,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Ktor's OkHttp engine brings OkHttp 5.5, which needs compileSdk 37; the project is on 36 (AGP 8.13.2), so OkHttp stays on 5.4.0
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "com.squareup.okhttp3" && (requested.name == "okhttp" || requested.name == "okhttp-android")) {
+            useVersion(libs.versions.okhttp.get())
+            because("OkHttp 5.5 needs compileSdk 37")
+        }
+    }
+}
+
 compose.resources {
     // Pinned so that the generated `Res` does not move with the name of the Gradle root project
     packageOfResClass = "com.lukeneedham.wallet.generated.resources"
