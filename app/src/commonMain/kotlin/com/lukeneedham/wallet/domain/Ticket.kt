@@ -19,6 +19,6 @@ data class Ticket(
     /** The tickets that the file holds, one per person (a PDF of two tickets has two); empty when none was found or for a ticket saved before they were read. */
     val passes: List<TicketPass> = emptyList(),
 ) {
-    /** Every QR code and barcode of the file, each with the name of the person it is for. */
-    val passCodes: List<PassCode> get() = passes.flatMap { pass -> pass.codes.map { PassCode(pass.holder, it) } }
+    /** Every QR code and barcode of the file once, each with the name of the person it is for. */
+    val passCodes: List<PassCode> get() = PassCodes.distinct(passes)
 }

@@ -26,6 +26,7 @@ import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
+import com.lukeneedham.wallet.domain.PassCodes
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.import_analyzing
 import com.lukeneedham.wallet.generated.resources.import_check
@@ -161,7 +162,7 @@ private fun Fields(
         val passesText = ticketPassesText(state.passes)
         if (state.passes.isNotEmpty()) {
             BasicText(
-                text = listOf(passesText, stringResource(Res.string.import_codes_found, state.passes.sumOf { it.codes.size }))
+                text = listOf(passesText, stringResource(Res.string.import_codes_found, PassCodes.distinct(state.passes).size))
                     .filter { it.isNotEmpty() }
                     .joinToString(" · "),
                 style = TextStyle(

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
- * Only the QR codes and barcodes of a ticket, one to a page (swipe up and down), each under the name of the person it is for.
+ * Only the QR codes and barcodes of a ticket, one to a page (swipe sideways), each under the name of the person it is for.
  * [images] are the pictures of [codes] in the same order: null while they are being cut out, and an entry is null when that one could not be.
  */
 @Composable
@@ -50,13 +50,22 @@ internal fun TicketCodesViewer(
     modifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState { codes.size }
-    VerticalPager(state = pagerState, modifier = modifier.fillMaxSize()) { index ->
-        CodePage(
-            passCode = codes[index],
-            image = images?.getOrNull(index),
-            isLoading = images == null,
-            position = stringResource(Res.string.code_position, index + 1, codes.size),
-        )
+    Column(modifier = modifier.fillMaxSize()) {
+        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
+            CodePage(
+                passCode = codes[index],
+                image = images?.getOrNull(index),
+                isLoading = images == null,
+                position = stringResource(Res.string.code_position, index + 1, codes.size),
+            )
+        }
+        if (codes.size > 1) {
+            PagerDots(
+                count = codes.size,
+                current = pagerState.currentPage,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp),
+            )
+        }
     }
 }
 

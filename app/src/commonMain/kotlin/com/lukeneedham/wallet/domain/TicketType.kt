@@ -11,12 +11,15 @@ enum class TicketType(val group: TicketGroup, val detailFields: List<TicketDetai
     Concert(TicketGroup.Show, listOf(TicketDetailField.Duration)),
     Theatre(TicketGroup.Show, listOf(TicketDetailField.Duration)),
     Cinema(TicketGroup.Show, listOf(TicketDetailField.Duration)),
-    Museum(TicketGroup.Attraction, emptyList()),
+    Museum(TicketGroup.Attraction, listOf(TicketDetailField.Venue, TicketDetailField.Address)),
     Other(TicketGroup.Other, emptyList()),
     ;
 
     /** The type goes from one place to another: it has a journey, with the two places and the times at both ends. */
     val hasJourney: Boolean get() = group == TicketGroup.Travel
+
+    /** The type has a place that it is at, which is shown with a pin that opens it in Google Maps. */
+    val hasVenue: Boolean get() = TicketDetailField.Venue in detailFields
 
     companion object {
         /** The types of [group], in the order of the menu. */

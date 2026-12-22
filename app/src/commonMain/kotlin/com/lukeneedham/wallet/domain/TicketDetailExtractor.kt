@@ -15,6 +15,8 @@ object TicketDetailExtractor {
                 TicketDetailField.Operator -> findOperator(text, type)
                 TicketDetailField.Platform -> platform.find(text)?.groupValues?.get(1)
                 TicketDetailField.Duration -> findDuration(text)
+                TicketDetailField.Venue -> findVenueAndAddress(text)?.first
+                TicketDetailField.Address -> findVenueAndAddress(text)?.second
             }
             if (value != null) found[field] = value
         }
@@ -53,6 +55,22 @@ object TicketDetailExtractor {
     private val hoursMinutes = Regex("""(?i)(\d{1,2})\s*(?:h|hr|hrs|hour|hours)\b\.?\s*(?:(\d{1,2})\s*(?:m|min|mins|minute|minutes)\b)?""")
     private val minutesOnly = Regex("""(?i)(\d{1,3})\s*(?:min|mins|minutes)\b""")
     private val clockDuration = Regex("""(?i)(\d{1,2}):(\d{2})\s*(?:hrs?|h)\b""")
+
+    /** A UK postcode (`CH43 4UE`). */
+    private val postcode = Regex("""\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b""")
+
+    /**
+     * The place of a venue ticket: the address is the line that ends in a postcode, or failing that has two commas (`Slatey Rd, Oxton,
+     * Birkenhead`), and the venue is the name on the line above it. Null when there is no address.
+     */
+    private fun findVenueAndAddress(text: String): Pair<String?, String>? {
+        val lines = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        val index = lines.indexOfFirst { postcode.containsMatchIn(it) }.takeIf { it >= 0 }
+            ?: lines.indexOfFirst { line -> line.count { it == ',' } >= 2 && line.any(Char::isDigit) }.takeIf { it >= 0 }
+            ?: return null
+        val venue = lines.getOrNull(index - 1)?.takeIf { line -> line.count { it.isLetter() } >= 4 && !line.endsWith(":") && line.none(Char::isDigit) }
+        return venue to lines[index]
+    }
 
     private fun findAirline(text: String): String? {
         knownAirline.find(text)?.let { match ->
