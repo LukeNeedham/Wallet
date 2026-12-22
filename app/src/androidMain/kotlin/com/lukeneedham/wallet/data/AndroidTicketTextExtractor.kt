@@ -32,7 +32,10 @@ class AndroidTicketTextExtractor(
                 TicketKind.Pdf -> pdfPageRenderer.render(ticket.fileName, pdfWidthPx, pdfMaxPages)
                     .map { InputImage.fromBitmap(it.asAndroidBitmap(), 0) }
             }
-            return images.joinToString("\n") { recognize(recognizer, it) }
+            // A loop and not joinToString, which is not inline and so cannot suspend in its lambda
+            val texts = mutableListOf<String>()
+            for (image in images) texts += recognize(recognizer, image)
+            return texts.joinToString("\n")
         } finally {
             recognizer.close()
         }
