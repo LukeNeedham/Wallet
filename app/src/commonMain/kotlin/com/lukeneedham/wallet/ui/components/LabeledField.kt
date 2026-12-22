@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,12 +23,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.ui.theme.AppTheme
 
-/** A text box with its [label] above it, and [error] below it when there is something wrong with the [value]. */
+/**
+ * A text box with its [label] above it, and [error] below it when there is something wrong with the [value]. A [readOnly] box shows
+ * a value that the user cannot change; [keyboardType] is the keyboard that comes up.
+ */
 @Composable
 internal fun LabeledField(
     label: String,
@@ -36,6 +41,8 @@ internal fun LabeledField(
     modifier: Modifier = Modifier,
     error: String? = null,
     hint: String? = null,
+    readOnly: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Text,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val theme = AppTheme.current
@@ -83,6 +90,8 @@ internal fun LabeledField(
                     ),
                     cursorBrush = SolidColor(theme.colors.text.primary),
                     singleLine = true,
+                    readOnly = readOnly,
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                 )
                 trailing?.invoke()
             }

@@ -199,15 +199,27 @@ class ImportViewModelTest {
     }
 
     @Test
-    fun aLengthThatTheUserWroteIsNotReplacedByTheOneWorkedOut() = runTest {
+    fun theLengthOfAJourneyIsAlwaysWorkedOutFromTheTwoTimes() = runTest {
         val viewModel = viewModel("Train\nPlatform 4\n26 December 2026\n08:00 Leeds\n10:00 York")
         viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
         advanceUntilIdle()
         assertEquals("2h", viewModel.uiState.value.details[TicketDetailField.Duration])
 
-        viewModel.onDetailChange(TicketDetailField.Duration, "about 2h")
         viewModel.onArrivalTimeChange("10:30")
-        assertEquals("about 2h", viewModel.uiState.value.details[TicketDetailField.Duration])
+        assertEquals("2h 30m", viewModel.uiState.value.details[TicketDetailField.Duration])
+    }
+
+    @Test
+    fun aTimeZoneThatTheUserPicksReplacesTheOneThatWasFound() = runTest {
+        val locator = FakePlaceLocator(mapOf("Leeds" to "Europe/London"))
+        val viewModel = viewModel("Train\nPlatform 4\n26 December 2026\n08:00 Leeds", locator = locator)
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        advanceUntilIdle()
+
+        viewModel.onZoneChange(JourneyEnd.Origin, "Europe/Paris")
+        advanceUntilIdle()
+
+        assertEquals("Europe/Paris", viewModel.uiState.value.journey.originZone)
     }
 
     @Test

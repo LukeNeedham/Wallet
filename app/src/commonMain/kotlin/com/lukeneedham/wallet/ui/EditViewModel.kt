@@ -46,8 +46,6 @@ class EditViewModel(
 
     private var original: Ticket? = null
 
-    /** The length was written by the user (or saved): it is not worked out from the two times any more. */
-    private var isDurationEdited = false
 
     init {
         viewModelScope.launch { load() }
@@ -61,7 +59,6 @@ class EditViewModel(
     }
 
     fun onDetailChange(field: TicketDetailField, value: String) {
-        if (field == TicketDetailField.Duration) isDurationEdited = value.isNotBlank()
         edit { it.copy(details = it.details + (field to value)) }
     }
 
@@ -74,6 +71,12 @@ class EditViewModel(
     fun onDestinationChange(name: String) {
         edit { it.copy(journey = it.journey.copy(destinationName = name, destinationAddress = "", destinationZone = null)) }
         lookup(JourneyEnd.Destination, afterTyping = true)
+    }
+
+    /** The user picked the time zone of [end]: it replaces the one that was found, and a search that is still running is dropped. */
+    fun onZoneChange(end: JourneyEnd, zone: String) {
+        zoneLookup.cancel(end)
+        edit { it.copy(journey = it.journey.withZone(end, zone)) }
     }
 
     fun onArrivalDateChange(text: String) =
@@ -103,7 +106,6 @@ class EditViewModel(
                 ""
             }
             val detectedType = TicketTypeDetector.detect(text)
-            isDurationEdited = false
             edit { state ->
                 val type = detectedType ?: state.type
                 val found = TicketDetailExtractor.extract(text, type)
@@ -171,7 +173,6 @@ class EditViewModel(
                 timeText = ticket.time?.toString().orEmpty(),
             )
         }
-        isDurationEdited = ticket.details[TicketDetailField.Duration] != null
         lookupMissingZones()
     }
 
@@ -201,7 +202,7 @@ class EditViewModel(
             val isTimeInvalid = changed.timeText.isNotBlank() && time == null
             val journey = if (changed.type.hasJourney) JourneyFieldsLogic.derive(changed.journey, date, time) else changed.journey
             val calculated = journey.calculatedDuration
-            val details = if (changed.type.hasJourney && calculated != null && !isDurationEdited) {
+            val details = if (changed.type.hasJourney && calculated != null) {
                 changed.details + (TicketDetailField.Duration to calculated)
             } else {
                 changed.details

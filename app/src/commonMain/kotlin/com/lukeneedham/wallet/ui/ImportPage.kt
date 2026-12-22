@@ -27,6 +27,7 @@ fun ImportPage(sourceUri: String, onDone: () -> Unit) {
         onDestinationChange = viewModel::onDestinationChange,
         onArrivalDateChange = viewModel::onArrivalDateChange,
         onArrivalTimeChange = viewModel::onArrivalTimeChange,
+        onZoneChange = viewModel::onZoneChange,
         onOpenMap = onOpenMap,
         onDateChange = viewModel::onDateChange,
         onTimeChange = viewModel::onTimeChange,

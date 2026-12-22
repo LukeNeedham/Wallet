@@ -85,7 +85,11 @@
     <string name="journey_field_destination">To</string>
     <string name="journey_field_arrival_date">Arrival date</string>
     <string name="journey_field_arrival_time">Arrival time</string>
-    <string name="journey_zone">Time zone: %1$s</string>
+    <string name="journey_zone">Time zone</string>
+    <string name="journey_zone_unknown">Not found: pick the time zone</string>
+    <string name="time_picker_action">Pick the time on a clock</string>
+    <string name="time_picker_ok">OK</string>
+    <string name="time_picker_cancel">Cancel</string>
     <string name="journey_departs">Departs %1$s</string>
     <string name="journey_arrives">Arrives %1$s</string>
     <string name="map_action">Open in Google Maps</string>

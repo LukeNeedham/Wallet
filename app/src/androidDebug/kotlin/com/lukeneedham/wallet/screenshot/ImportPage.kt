@@ -55,6 +55,7 @@ private fun ImportPageScreenshot() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},

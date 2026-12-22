@@ -68,9 +68,6 @@ class ImportViewModel(
     private var hasPickedType = false
     private var ticketText = ""
 
-    /** The user wrote the length: it is not worked out from the two times any more. */
-    private var isDurationEdited = false
-
     init {
         viewModelScope.launch { copyAndRead() }
     }
@@ -93,7 +90,6 @@ class ImportViewModel(
     }
 
     fun onDetailChange(field: TicketDetailField, value: String) {
-        if (field == TicketDetailField.Duration) isDurationEdited = value.isNotBlank()
         edit { it.copy(details = it.details + (field to value)) }
     }
 
@@ -106,6 +102,12 @@ class ImportViewModel(
     fun onDestinationChange(name: String) {
         edit { it.copy(journey = it.journey.copy(destinationName = name, destinationAddress = "", destinationZone = null)) }
         lookup(JourneyEnd.Destination, afterTyping = true)
+    }
+
+    /** The user picked the time zone of [end]: it replaces the one that was found, and a search that is still running is dropped. */
+    fun onZoneChange(end: JourneyEnd, zone: String) {
+        zoneLookup.cancel(end)
+        edit { it.copy(journey = it.journey.withZone(end, zone)) }
     }
 
     fun onArrivalDateChange(text: String) =
@@ -270,7 +272,7 @@ class ImportViewModel(
             val isTimeInvalid = changed.timeText.isNotBlank() && time == null
             val journey = if (changed.type.hasJourney) JourneyFieldsLogic.derive(changed.journey, date, time) else changed.journey
             val calculated = journey.calculatedDuration
-            val details = if (changed.type.hasJourney && calculated != null && !isDurationEdited) {
+            val details = if (changed.type.hasJourney && calculated != null) {
                 changed.details + (TicketDetailField.Duration to calculated)
             } else {
                 changed.details
