@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -60,7 +62,8 @@ internal fun ZoneField(
     val theme = AppTheme.current
     val shape = RoundedCornerShape(16.dp)
     var isOpen by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
+    // What the user typed to search; null until they type, and the box then shows the zone in use and the list holds all the zones
+    var typed by remember { mutableStateOf<String?>(null) }
     val closeDescription = stringResource(Res.string.journey_zone_close)
     val focusRequester = remember { FocusRequester() }
     val bringIntoView = remember { BringIntoViewRequester() }
@@ -76,19 +79,29 @@ internal fun ZoneField(
         if (isOpen) {
             LabeledField(
                 label = label,
-                value = query,
-                onValueChange = { query = it },
+                value = typed ?: selectedText,
+                onValueChange = { typed = it },
                 focusRequester = focusRequester,
+                selectAllOnFocus = true,
                 trailing = {
-                    IconAction(icon = AppIcons.arrowDropDown, contentDescription = closeDescription, onClick = { isOpen = false })
+                    IconAction(
+                        icon = AppIcons.arrowDropDown,
+                        contentDescription = closeDescription,
+                        onClick = {
+                            isOpen = false
+                            typed = null
+                        },
+                    )
                 },
             )
             ZoneList(
                 selected = selected,
-                options = matching(options, query),
+                options = typed?.let { matching(options, it) } ?: options,
+                // The list opens with the zone in use at the top, until the user types
+                scrollToSelected = typed == null,
                 onSelect = {
                     isOpen = false
-                    query = ""
+                    typed = null
                     onSelect(it)
                 },
             )
@@ -141,9 +154,12 @@ private fun matching(options: List<ZoneOption>, query: String): List<ZoneOption>
 }
 
 @Composable
-private fun ZoneList(selected: String?, options: List<ZoneOption>, onSelect: (String) -> Unit) {
+private fun ZoneList(selected: String?, options: List<ZoneOption>, scrollToSelected: Boolean, onSelect: (String) -> Unit) {
     val theme = AppTheme.current
     val shape = RoundedCornerShape(16.dp)
+    val firstIndex = if (scrollToSelected) options.indexOfFirst { it.id == selected }.coerceAtLeast(0) else 0
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = firstIndex)
+    LaunchedEffect(options, firstIndex) { listState.scrollToItem(firstIndex) }
     Box(
         modifier = Modifier
             .padding(top = 4.dp)
@@ -153,13 +169,14 @@ private fun ZoneList(selected: String?, options: List<ZoneOption>, onSelect: (St
             .border(width = 1.dp, color = theme.colors.border, shape = shape)
             .heightIn(max = 240.dp),
     ) {
-        LazyColumn {
+        LazyColumn(state = listState) {
             items(options, key = { it.id }) { option ->
                 val isSelected = option.id == selected
                 BasicText(
                     text = option.label,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(if (isSelected) theme.colors.accent.background.copy(alpha = 0.15f) else Color.Transparent)
                         .clickable(role = Role.Button) { onSelect(option.id) }
                         .defaultMinSize(minHeight = 48.dp)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -200,5 +217,5 @@ private fun Preview() {
 @Preview
 @Composable
 private fun PreviewList() {
-    AppTheme { ZoneList(selected = "Europe/London", options = previewOptions(), onSelect = {}) }
+    AppTheme { ZoneList(selected = "Europe/London", options = previewOptions(), scrollToSelected = true, onSelect = {}) }
 }

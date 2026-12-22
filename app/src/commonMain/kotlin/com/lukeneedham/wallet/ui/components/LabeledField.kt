@@ -25,7 +25,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,7 +35,8 @@ import com.lukeneedham.wallet.ui.theme.AppTheme
 
 /**
  * A text box with its [label] above it, and [error] below it when there is something wrong with the [value]. A [readOnly] box shows
- * a value that the user cannot change; [keyboardType] is the keyboard that comes up.
+ * a value that the user cannot change; [keyboardType] is the keyboard that comes up. With [selectAllOnFocus] the whole [value] is selected
+ * when the box gets the focus, so that what the user types replaces it.
  */
 @Composable
 internal fun LabeledField(
@@ -45,12 +48,15 @@ internal fun LabeledField(
     hint: String? = null,
     readOnly: Boolean = false,
     focusRequester: FocusRequester? = null,
+    selectAllOnFocus: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val theme = AppTheme.current
     val shape = RoundedCornerShape(16.dp)
     var isFocused by remember { mutableStateOf(false) }
+    var textFieldValue by remember { mutableStateOf(TextFieldValue(value)) }
+    if (textFieldValue.text != value) textFieldValue = TextFieldValue(value)
     Column(modifier = modifier.fillMaxWidth()) {
         BasicText(
             text = label,
@@ -81,24 +87,47 @@ internal fun LabeledField(
             contentAlignment = Alignment.CenterStart,
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    modifier = Modifier
-                        .weight(1f)
-                        .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                        .onFocusChanged { isFocused = it.isFocused },
-                    textStyle = TextStyle(
-                        color = theme.colors.text.primary,
-                        fontFamily = theme.typefaces.body,
-                        fontSize = 16.sp,
-                        lineHeight = 22.sp,
-                    ),
-                    cursorBrush = SolidColor(theme.colors.text.primary),
-                    singleLine = true,
-                    readOnly = readOnly,
-                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                val fieldModifier = Modifier
+                    .weight(1f)
+                    .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                    .onFocusChanged {
+                        isFocused = it.isFocused
+                        if (it.isFocused && selectAllOnFocus) {
+                            textFieldValue = textFieldValue.copy(selection = TextRange(0, textFieldValue.text.length))
+                        }
+                    }
+                val textStyle = TextStyle(
+                    color = theme.colors.text.primary,
+                    fontFamily = theme.typefaces.body,
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp,
                 )
+                if (selectAllOnFocus) {
+                    BasicTextField(
+                        value = textFieldValue,
+                        onValueChange = {
+                            textFieldValue = it
+                            if (it.text != value) onValueChange(it.text)
+                        },
+                        modifier = fieldModifier,
+                        textStyle = textStyle,
+                        cursorBrush = SolidColor(theme.colors.text.primary),
+                        singleLine = true,
+                        readOnly = readOnly,
+                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    )
+                } else {
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        modifier = fieldModifier,
+                        textStyle = textStyle,
+                        cursorBrush = SolidColor(theme.colors.text.primary),
+                        singleLine = true,
+                        readOnly = readOnly,
+                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    )
+                }
                 trailing?.invoke()
             }
         }
