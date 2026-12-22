@@ -89,7 +89,6 @@
     <string name="journey_zone_close">Close the list of time zones</string>
     <string name="journey_zone_unknown">Not found: pick the time zone</string>
     <string name="time_picker_action">Pick the time on a clock</string>
-    <string name="time_picker_title">Select time</string>
     <string name="time_picker_ok">OK</string>
     <string name="time_picker_cancel">Cancel</string>
     <string name="journey_departs">Departs %1$s</string>

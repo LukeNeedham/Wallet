@@ -2,12 +2,16 @@ package com.lukeneedham.wallet.ui.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,7 +24,6 @@ import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.time_picker_action
 import com.lukeneedham.wallet.generated.resources.time_picker_cancel
 import com.lukeneedham.wallet.generated.resources.time_picker_ok
-import com.lukeneedham.wallet.generated.resources.time_picker_title
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -53,6 +56,7 @@ internal fun TimeField(
     )
     if (isPickerOpen) {
         ClockDialog(
+            title = label,
             initial = TicketInput.parseTime(value),
             onPicked = { hour, minute ->
                 isPickerOpen = false
@@ -69,26 +73,54 @@ internal fun formatTimeDigits(text: String): String {
     return if (digits.length > 2) "${digits.take(2)}:${digits.drop(2)}" else digits
 }
 
-/** The time picker of Material, in its own dialog, with nothing changed. */
+/**
+ * The time picker of Material in its dialog, titled with the name of the field being edited. The dialog, the clock and the buttons are
+ * Material's own, given the colours of the app (dark or light) and nothing else.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ClockDialog(
+    title: String,
     initial: LocalTime?,
     onPicked: (hour: Int, minute: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val theme = AppTheme.current
     val state = rememberTimePickerState(initialHour = initial?.hour ?: 12, initialMinute = initial?.minute ?: 0, is24Hour = true)
+    val colors = TimePickerDefaults.colors(
+        containerColor = theme.colors.card,
+        clockDialColor = theme.colors.background,
+        selectorColor = theme.colors.accent.background,
+        clockDialSelectedContentColor = theme.colors.accent.text,
+        clockDialUnselectedContentColor = theme.colors.text.primary,
+        periodSelectorBorderColor = theme.colors.border,
+        periodSelectorSelectedContainerColor = theme.colors.accent.background,
+        periodSelectorUnselectedContainerColor = theme.colors.card,
+        periodSelectorSelectedContentColor = theme.colors.accent.text,
+        periodSelectorUnselectedContentColor = theme.colors.text.primary,
+        timeSelectorSelectedContainerColor = theme.colors.accent.background,
+        timeSelectorUnselectedContainerColor = theme.colors.background,
+        timeSelectorSelectedContentColor = theme.colors.accent.text,
+        timeSelectorUnselectedContentColor = theme.colors.text.primary,
+    )
+    val buttonColors = ButtonDefaults.textButtonColors(contentColor = theme.colors.accent.background)
     TimePickerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.time_picker_title)) },
+        title = { Text(text = title, color = theme.colors.text.primary) },
         confirmButton = {
-            TextButton(onClick = { onPicked(state.hour, state.minute) }) { Text(stringResource(Res.string.time_picker_ok)) }
+            TextButton(onClick = { onPicked(state.hour, state.minute) }, colors = buttonColors) {
+                Text(stringResource(Res.string.time_picker_ok))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.time_picker_cancel)) }
+            TextButton(onClick = onDismiss, colors = buttonColors) { Text(stringResource(Res.string.time_picker_cancel)) }
         },
+        containerColor = theme.colors.card,
     ) {
-        TimePicker(state = state)
+        // The icon that switches between the clock and the keyboard takes the colour of the content
+        CompositionLocalProvider(LocalContentColor provides theme.colors.text.primary) {
+            TimePicker(state = state, colors = colors)
+        }
     }
 }
 
