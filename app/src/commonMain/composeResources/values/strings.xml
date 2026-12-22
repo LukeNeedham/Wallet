@@ -84,6 +84,10 @@
 
     <string name="edit_action">Edit ticket</string>
     <string name="edit_title">Edit ticket</string>
+    <string name="edit_reread_action">Read the ticket again</string>
+    <string name="edit_reread_reading">Reading the ticket…</string>
+    <string name="edit_reread_done">Type and details were updated from the ticket. Check them before saving.</string>
+    <string name="edit_reread_nothing">Nothing could be read from the ticket.</string>
     <string name="edit_save">Save changes</string>
     <string name="edit_save_failed">The changes could not be saved. Try again.</string>
 </resources>

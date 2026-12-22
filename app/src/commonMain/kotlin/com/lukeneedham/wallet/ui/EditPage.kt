@@ -20,6 +20,7 @@ fun EditPage(ticketId: Long, onDone: () -> Unit, onBack: () -> Unit) {
         onDetailChange = viewModel::onDetailChange,
         onDateChange = viewModel::onDateChange,
         onTimeChange = viewModel::onTimeChange,
+        onReread = viewModel::onReread,
         onSave = viewModel::onSave,
         onBack = onBack,
     )

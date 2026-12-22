@@ -3,10 +3,14 @@ package com.lukeneedham.wallet.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
+import com.lukeneedham.wallet.data.StagedTicket
 import com.lukeneedham.wallet.data.TicketRepository
+import com.lukeneedham.wallet.data.TicketTextExtractor
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketDetailField
+import com.lukeneedham.wallet.domain.TicketDetailExtractor
 import com.lukeneedham.wallet.domain.TicketInput
+import com.lukeneedham.wallet.domain.TicketTypeDetector
 import com.lukeneedham.wallet.domain.TicketType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -23,6 +27,7 @@ import kotlinx.coroutines.launch
 class EditViewModel(
     private val ticketId: Long,
     private val repository: TicketRepository,
+    private val textExtractor: TicketTextExtractor,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditUiState())
@@ -48,6 +53,36 @@ class EditViewModel(
     fun onDateChange(dateText: String) = edit { it.copy(dateText = dateText) }
 
     fun onTimeChange(timeText: String) = edit { it.copy(timeText = timeText) }
+
+    /**
+     * Reads the ticket's file again and sets the type and the details from it, for a ticket that was saved before they were read, or
+     * read wrongly. What is found replaces the boxes; the title, the date and the time are left as they are.
+     */
+    fun onReread() {
+        val ticket = original ?: return
+        if (_uiState.value.reread == RereadStatus.Reading) return
+        edit { it.copy(reread = RereadStatus.Reading) }
+        viewModelScope.launch {
+            val text = try {
+                textExtractor.extractText(StagedTicket(fileName = ticket.fileName, kind = ticket.kind, suggestedTitle = null))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Cannot read ticket $ticketId again", e)
+                ""
+            }
+            val detectedType = TicketTypeDetector.detect(text)
+            edit { state ->
+                val type = detectedType ?: state.type
+                val found = TicketDetailExtractor.extract(text, type)
+                state.copy(
+                    type = type,
+                    details = state.details + found,
+                    reread = if (detectedType == null && found.isEmpty()) RereadStatus.NothingFound else RereadStatus.Done,
+                )
+            }
+        }
+    }
 
     fun onSave() {
         val state = _uiState.value

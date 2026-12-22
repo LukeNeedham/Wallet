@@ -33,6 +33,7 @@ private fun EditPageScreenshot() {
             onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
+            onReread = {},
             onSave = {},
             onBack = {},
         )

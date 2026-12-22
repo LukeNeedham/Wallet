@@ -5,6 +5,7 @@ import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
+import com.lukeneedham.wallet.fakes.FakeTicketTextExtractor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -26,6 +27,8 @@ class EditViewModelTest {
     private val ticket = Ticket(7, "Hamilton", "file", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30))
     private val repository = FakeTicketRepository(listOf(ticket))
 
+    private fun viewModel(ticketId: Long, text: String = "") = EditViewModel(ticketId, repository, FakeTicketTextExtractor(text))
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -38,7 +41,7 @@ class EditViewModelTest {
 
     @Test
     fun theFieldsStartAsTheSavedTicket() = runTest {
-        val state = EditViewModel(7, repository).uiState.value
+        val state = viewModel(7).uiState.value
         assertEquals(EditPhase.Ready, state.phase)
         assertEquals("Hamilton", state.title)
         assertEquals(TicketType.Theatre, state.type)
@@ -48,12 +51,12 @@ class EditViewModelTest {
 
     @Test
     fun aTicketThatIsNotThereIsNotFound() = runTest {
-        assertEquals(EditPhase.NotFound, EditViewModel(99, repository).uiState.value.phase)
+        assertEquals(EditPhase.NotFound, viewModel(99).uiState.value.phase)
     }
 
     @Test
     fun saveReplacesEveryFieldAndKeepsTheFile() = runTest {
-        val viewModel = EditViewModel(7, repository)
+        val viewModel = viewModel(7)
         viewModel.onTitleChange("Train to Leeds")
         viewModel.onTypeChange(TicketType.Train)
         viewModel.onDateChange("2027-02-01")
@@ -67,7 +70,7 @@ class EditViewModelTest {
 
     @Test
     fun theDetailsOfTheTypeAreSavedAndTheOthersAreNot() = runTest {
-        val viewModel = EditViewModel(7, repository)
+        val viewModel = viewModel(7)
         viewModel.onTypeChange(TicketType.Train)
         viewModel.onDetailChange(TicketDetailField.Platform, " 4 ")
         viewModel.onDetailChange(TicketDetailField.Stop, "High Street")
@@ -76,8 +79,30 @@ class EditViewModelTest {
     }
 
     @Test
+    fun readingTheTicketAgainSetsTheTypeAndTheDetailsAndKeepsTheRest() = runTest {
+        val viewModel = viewModel(7, "FlixBus\nBoarding pass\nBus stop H\n22:00 Amsterdam Coach Station\n09:10 London")
+        viewModel.onReread()
+        val state = viewModel.uiState.value
+        assertEquals(RereadStatus.Done, state.reread)
+        assertEquals(TicketType.Bus, state.type)
+        assertEquals("FlixBus", state.details[TicketDetailField.Operator])
+        assertEquals("H", state.details[TicketDetailField.Stop])
+        assertEquals("11h 10m", state.details[TicketDetailField.Duration])
+        assertEquals("Hamilton", state.title)
+        assertEquals("2026-12-29", state.dateText)
+    }
+
+    @Test
+    fun readingATicketThatSaysNothingChangesNothing() = runTest {
+        val viewModel = viewModel(7, "Hello")
+        viewModel.onReread()
+        assertEquals(RereadStatus.NothingFound, viewModel.uiState.value.reread)
+        assertEquals(TicketType.Theatre, viewModel.uiState.value.type)
+    }
+
+    @Test
     fun anInvalidDateCannotBeSaved() = runTest {
-        val viewModel = EditViewModel(7, repository)
+        val viewModel = viewModel(7)
         viewModel.onDateChange("26 Dec")
         assertTrue(viewModel.uiState.value.isDateInvalid)
         assertFalse(viewModel.uiState.value.canSave)

@@ -15,6 +15,7 @@ data class EditUiState(
     val timeText: String = "",
     val isDateInvalid: Boolean = false,
     val isTimeInvalid: Boolean = false,
+    val reread: RereadStatus = RereadStatus.Idle,
     val isSaving: Boolean = false,
     val hasSaveFailed: Boolean = false,
     val canSave: Boolean = false,

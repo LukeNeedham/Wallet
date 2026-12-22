@@ -21,12 +21,18 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.edit_reread_action
+import com.lukeneedham.wallet.generated.resources.edit_reread_done
+import com.lukeneedham.wallet.generated.resources.edit_reread_nothing
+import com.lukeneedham.wallet.generated.resources.edit_reread_reading
 import com.lukeneedham.wallet.generated.resources.edit_save
 import com.lukeneedham.wallet.generated.resources.edit_save_failed
 import com.lukeneedham.wallet.generated.resources.edit_title
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.generated.resources.ticket_not_found
+import com.lukeneedham.wallet.ui.components.AppIcons
 import com.lukeneedham.wallet.ui.components.FilledButton
+import com.lukeneedham.wallet.ui.components.IconAction
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.TicketForm
 import com.lukeneedham.wallet.ui.theme.AppTheme
@@ -42,6 +48,7 @@ internal fun EditPageContent(
     onDetailChange: (TicketDetailField, String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
+    onReread: () -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -53,7 +60,19 @@ internal fun EditPageContent(
             .safeDrawingPadding()
             .imePadding(),
     ) {
-        PageTopBar(title = stringResource(Res.string.edit_title), onBack = onBack)
+        PageTopBar(
+            title = stringResource(Res.string.edit_title),
+            onBack = onBack,
+            actions = {
+                if (state.phase == EditPhase.Ready) {
+                    IconAction(
+                        icon = AppIcons.refresh,
+                        contentDescription = stringResource(Res.string.edit_reread_action),
+                        onClick = onReread,
+                    )
+                }
+            },
+        )
         when (state.phase) {
             EditPhase.Loading -> Message(text = stringResource(Res.string.loading), modifier = Modifier.weight(1f))
             EditPhase.NotFound -> Message(text = stringResource(Res.string.ticket_not_found), modifier = Modifier.weight(1f))
@@ -65,6 +84,18 @@ internal fun EditPageContent(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
+                    rereadText(state.reread)?.let { hint ->
+                        BasicText(
+                            text = hint,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                            style = TextStyle(
+                                color = if (state.reread == RereadStatus.NothingFound) theme.colors.status.warning else theme.colors.text.secondary,
+                                fontFamily = theme.typefaces.body,
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                            ),
+                        )
+                    }
                     TicketForm(
                         title = state.title,
                         type = state.type,
@@ -101,6 +132,14 @@ internal fun EditPageContent(
             }
         }
     }
+}
+
+@Composable
+private fun rereadText(status: RereadStatus): String? = when (status) {
+    RereadStatus.Idle -> null
+    RereadStatus.Reading -> stringResource(Res.string.edit_reread_reading)
+    RereadStatus.Done -> stringResource(Res.string.edit_reread_done)
+    RereadStatus.NothingFound -> stringResource(Res.string.edit_reread_nothing)
 }
 
 @Composable
@@ -144,6 +183,34 @@ private fun Preview() {
             onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
+            onReread = {},
+            onSave = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRead() {
+    AppTheme {
+        EditPageContent(
+            state = EditUiState(
+                phase = EditPhase.Ready,
+                title = "Bus Ams to London",
+                type = TicketType.Bus,
+                details = mapOf(TicketDetailField.Operator to "FlixBus", TicketDetailField.Stop to "H", TicketDetailField.Duration to "11h 10m"),
+                dateText = "2026-12-22",
+                timeText = "22:00",
+                reread = RereadStatus.Done,
+                canSave = true,
+            ),
+            onTitleChange = {},
+            onTypeChange = {},
+            onDetailChange = { _, _ -> },
+            onDateChange = {},
+            onTimeChange = {},
+            onReread = {},
             onSave = {},
             onBack = {},
         )
@@ -161,6 +228,7 @@ private fun PreviewNotFound() {
             onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
+            onReread = {},
             onSave = {},
             onBack = {},
         )
