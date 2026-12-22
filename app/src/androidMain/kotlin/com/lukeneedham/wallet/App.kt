@@ -2,7 +2,7 @@ package com.lukeneedham.wallet
 
 import android.app.Application
 import com.lukeneedham.wallet.di.KoinModules
-import com.lukeneedham.wallet.network.NetworkModule
+import com.lukeneedham.wallet.di.NetworkModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
