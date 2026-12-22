@@ -10,9 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -92,35 +91,37 @@ private fun TimePickerDialog(
     val theme = AppTheme.current
     val state = rememberTimePickerState(initialHour = initial?.hour ?: 12, initialMinute = initial?.minute ?: 0, is24Hour = true)
     // The clock is the Material one: it is given the colours of the app
-    val colorScheme = lightColorScheme(
-        primary = theme.colors.accent.background,
-        onPrimary = theme.colors.accent.text,
-        primaryContainer = theme.colors.accent.background,
-        onPrimaryContainer = theme.colors.accent.text,
-        surface = theme.colors.card,
-        onSurface = theme.colors.text.primary,
-        onSurfaceVariant = theme.colors.text.secondary,
-        surfaceContainerHighest = theme.colors.background,
-        outline = theme.colors.border,
-        outlineVariant = theme.colors.border,
+    val colors = TimePickerDefaults.colors(
+        containerColor = theme.colors.card,
+        clockDialColor = theme.colors.background,
+        selectorColor = theme.colors.accent.background,
+        clockDialSelectedContentColor = theme.colors.accent.text,
+        clockDialUnselectedContentColor = theme.colors.text.primary,
+        periodSelectorBorderColor = theme.colors.border,
+        periodSelectorSelectedContainerColor = theme.colors.accent.background,
+        periodSelectorUnselectedContainerColor = theme.colors.card,
+        periodSelectorSelectedContentColor = theme.colors.accent.text,
+        periodSelectorUnselectedContentColor = theme.colors.text.primary,
+        timeSelectorSelectedContainerColor = theme.colors.accent.background,
+        timeSelectorUnselectedContainerColor = theme.colors.background,
+        timeSelectorSelectedContentColor = theme.colors.accent.text,
+        timeSelectorUnselectedContentColor = theme.colors.text.primary,
     )
     Dialog(onDismissRequest = onDismiss) {
-        MaterialTheme(colorScheme = colorScheme) {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(theme.colors.card)
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(24.dp))
+                .background(theme.colors.card)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            TimePicker(state = state, colors = colors)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                TimePicker(state = state)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    DialogAction(text = stringResource(Res.string.time_picker_cancel), onClick = onDismiss)
-                    DialogAction(text = stringResource(Res.string.time_picker_ok), onClick = { onPicked(state.hour, state.minute) })
-                }
+                DialogAction(text = stringResource(Res.string.time_picker_cancel), onClick = onDismiss)
+                DialogAction(text = stringResource(Res.string.time_picker_ok), onClick = { onPicked(state.hour, state.minute) })
             }
         }
     }
