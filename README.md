@@ -1,2 +1,55 @@
+<!-- Generated from readme.yml by LukeNeedham/ci-workflows (docs/readme.md). Edit readme.yml, not this file. -->
+<p align="center">
+  <img src="app-icon.png" width="128" alt="Wallet icon">
+</p>
+
 # Wallet
-Wallet, an Android app
+
+Keep your tickets in one place: share a PDF or an image to the app and it reads when the event is.
+
+## Description
+
+Wallet holds the tickets to concerts, trains, museums and the like, which usually arrive as PDFs or images. Share a ticket to the
+app from your file manager or any other app, and Wallet copies it into its own storage and reads the title, the date and the time
+from it. The ticket is shown next to what was read, so that you can compare the two and correct anything that is wrong before saving.
+
+The tickets to come are listed soonest first, and open full screen: swipe sideways between them, and pinch or double tap to zoom
+in on a QR code. The day after its date a ticket moves to a page of previous tickets. Nothing is ever deleted.
+
+## Screenshots
+
+<img src="docs/screenshots/01-UpcomingPage.png" width="240" alt="Upcoming Page">
+<img src="docs/screenshots/02-ImportPage.png" width="240" alt="Import Page">
+<img src="docs/screenshots/03-PreviousPage.png" width="240" alt="Previous Page">
+<img src="docs/screenshots/04-SettingsPage.png" width="240" alt="Settings Page">
+
+## Getting started as a user
+
+1. Install the latest build from the [AppHub](https://www.lukeneedham.com/apphub) app, or download the APK from the [Releases](https://github.com/LukeNeedham/Wallet/releases) page.
+2. Download a ticket, long press it in your file manager, tap Share and choose Wallet.
+3. Check the title, the date and the time that were read from the ticket, fix any that are wrong, and save.
+
+Requires Android 8.0 (API 26) or newer.
+
+## Getting started as a developer
+
+Requirements: JDK 17 and the Android SDK (platform 36), for example through Android Studio.
+
+```
+git clone https://github.com/LukeNeedham/Wallet.git
+cd Wallet
+./gradlew assembleDebug    # the APK is in app/build/outputs/apk/debug/
+./gradlew test             # unit tests
+```
+
+Every pull request is built by CI, which comments on it with a link to install the APK.
+
+Like all my apps, it follows the shared architecture and conventions (single activity, Jetpack Compose, Navigation 3, MVVM with every page split into a `Page` and a `PageContent`, Koin): see [ci-workflows](https://github.com/LukeNeedham/ci-workflows/blob/main/docs/new-app.md).
+
+## Wishlist
+
+What is wanted next is in the [wishlist](https://github.com/LukeNeedham/Wallet/tree/main/wishlist), one Markdown file per idea.
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).
