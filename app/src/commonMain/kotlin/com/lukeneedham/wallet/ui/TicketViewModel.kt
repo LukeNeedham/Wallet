@@ -63,8 +63,6 @@ class TicketViewModel(
 
     private fun itemOf(ticket: Ticket) = TicketPageItem(ticket = ticket, fileUri = files.uriOf(ticket))
 
-    fun onSectionChange(section: TicketSection) = _uiState.update { it.copy(section = section) }
-
     private suspend fun drawPages(ticket: Ticket) {
         val pages = try {
             pdfPageRenderer.render(ticket.fileName, pageWidthPx, maxPages)

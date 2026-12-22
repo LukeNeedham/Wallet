@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +47,7 @@ import com.lukeneedham.wallet.ui.components.ticketPassesText
 import com.lukeneedham.wallet.ui.components.ticketTypeText
 import com.lukeneedham.wallet.ui.components.ticketWhenText
 import com.lukeneedham.wallet.ui.theme.AppTheme
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -56,7 +60,6 @@ internal fun TicketPageContent(
     onBack: () -> Unit,
     onEdit: (ticketId: Long) -> Unit,
     onOpenMap: (String) -> Unit,
-    onSectionChange: (TicketSection) -> Unit,
     onRenderPdfRegion: suspend (pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
     val theme = AppTheme.current
@@ -117,12 +120,31 @@ internal fun TicketPageContent(
                 )
             }
             val hasCodes = ticket.passCodes.isNotEmpty()
+            // The ticket and its codes are the two pages of a pager that goes round: it has a great many pages, and an even one is the ticket
+            val sectionPagerState = rememberPagerState(initialPage = firstSectionPage) { if (hasCodes) sectionPageCount else 1 }
+            val section = if (sectionPagerState.currentPage % 2 == 0) TicketSection.Document else TicketSection.Codes
+            val scope = rememberCoroutineScope()
+            // The pagers inside are kept here, so that the page of the PDF and the code that were shown are still shown after a swipe away and back
+            val pdfPagerState = rememberPagerState { state.pdfPages?.size ?: 0 }
+            val codesPagerState = rememberPagerState { ticket.passCodes.size }
             if (hasCodes) {
                 TicketSectionSwitch(
-                    section = state.section,
+                    section = section,
                     codeCount = ticket.passCodes.size,
-                    onSelect = onSectionChange,
+                    onSelect = { selected ->
+                        if (selected != section) scope.launch { sectionPagerState.animateScrollToPage(sectionPagerState.currentPage + 1) }
+                    },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                )
+            }
+            val document: @Composable () -> Unit = {
+                TicketViewer(
+                    kind = ticket.kind,
+                    fileUri = item.fileUri,
+                    title = ticket.title,
+                    pdfPages = if (ticket.kind == TicketKind.Pdf) state.pdfPages else emptyList(),
+                    renderPdfRegion = onRenderPdfRegion,
+                    pagerState = pdfPagerState,
                 )
             }
             Box(
@@ -133,21 +155,27 @@ internal fun TicketPageContent(
                     .clip(RoundedCornerShape(20.dp))
                     .background(theme.colors.card),
             ) {
-                if (hasCodes && state.section == TicketSection.Codes) {
-                    TicketCodesViewer(codes = ticket.passCodes, images = state.codeImages)
+                if (hasCodes) {
+                    HorizontalPager(state = sectionPagerState, modifier = Modifier.fillMaxSize()) { page ->
+                        if (page % 2 == 0) {
+                            document()
+                        } else {
+                            TicketCodesViewer(codes = ticket.passCodes, images = state.codeImages, pagerState = codesPagerState)
+                        }
+                    }
                 } else {
-                    TicketViewer(
-                        kind = ticket.kind,
-                        fileUri = item.fileUri,
-                        title = ticket.title,
-                        pdfPages = if (ticket.kind == TicketKind.Pdf) state.pdfPages else emptyList(),
-                        renderPdfRegion = onRenderPdfRegion,
-                    )
+                    document()
                 }
             }
         }
     }
 }
+
+/** How many pages the pager of the ticket and its codes has: enough to swipe round for good. */
+private const val sectionPageCount = 2_000_000
+
+/** The page it starts at: in the middle, so that it can go either way, and even, which is the ticket. */
+private const val firstSectionPage = 1_000_000
 
 /** A line of small text under the title. */
 @Composable
@@ -186,7 +214,6 @@ private fun Preview() {
             onBack = {},
             onEdit = {},
             onOpenMap = {},
-            onSectionChange = {},
             onRenderPdfRegion = { _, _, _ -> null },
         )
     }
@@ -216,13 +243,11 @@ private fun PreviewCodes() {
                     ),
                     "",
                 ),
-                section = TicketSection.Codes,
                 codeImages = listOf(null, null),
             ),
             onBack = {},
             onEdit = {},
             onOpenMap = {},
-            onSectionChange = {},
             onRenderPdfRegion = { _, _, _ -> null },
         )
     }
@@ -237,7 +262,6 @@ private fun PreviewLoading() {
             onBack = {},
             onEdit = {},
             onOpenMap = {},
-            onSectionChange = {},
             onRenderPdfRegion = { _, _, _ -> null },
         )
     }
