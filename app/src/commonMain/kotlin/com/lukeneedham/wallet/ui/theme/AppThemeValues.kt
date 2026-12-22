@@ -26,16 +26,32 @@ data class AppThemeValues(
         val card: Color,
         /** Outlines of cards and buttons, and dividers. */
         val border: Color,
-        /** The text on the [background] and on a [card]. A second text colour would make this a group, `text.primary` and `text.secondary`. */
-        val text: Color,
+        val text: Text,
         val accent: Accent,
+        val badge: Badge,
         val status: Status,
     ) {
+        @Immutable
+        data class Text(
+            /** The text on the [background] and on a [card]. */
+            val primary: Color,
+            /** Less important text on the [background] and on a [card]: dates, hints. */
+            val secondary: Color,
+        )
+
         @Immutable
         data class Accent(
             /** The brand colour: selected things and the main button. */
             val background: Color,
             /** Text and icons on the [Accent.background]. */
+            val text: Color,
+        )
+
+        @Immutable
+        data class Badge(
+            /** The tinted block that holds the day of a ticket. */
+            val background: Color,
+            /** The month and the day on the [Badge.background]. */
             val text: Color,
         )
 

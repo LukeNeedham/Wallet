@@ -1,9 +1,15 @@
-# The data of README.md: CI renders it in the standard layout (docs/readme.md in LukeNeedham/ci-workflows). Written by hand, only what is
-# specific to the app; never edit README.md. The text below is a placeholder: replace it, and keep it accurate.
-
 name: "Wallet"
-tagline: "TODO: one line saying what the app does."
+tagline: "Keep your tickets in one place: share a PDF or an image to the app and it reads when the event is."
 
 description: |
-  TODO: what the app is and who it is for, with a few highlights of what it can be used for. A paragraph or two,
-  and no feature list.
+  Wallet holds the tickets to concerts, trains, museums and the like, which usually arrive as PDFs or images. Share a ticket to the
+  app from your file manager or any other app, and Wallet copies it into its own storage and reads the title, the date and the time
+  from it. The ticket is shown next to what was read, so that you can compare the two and correct anything that is wrong before saving.
+
+  The tickets to come are listed soonest first, and open full screen: swipe sideways between them, and pinch or double tap to zoom
+  in on a QR code. The day after its date a ticket moves to a page of previous tickets. Nothing is ever deleted.
+
+user:
+  steps:
+    - "Download a ticket, long press it in your file manager, tap Share and choose Wallet."
+    - "Check the title, the date and the time that were read from the ticket, fix any that are wrong, and save."

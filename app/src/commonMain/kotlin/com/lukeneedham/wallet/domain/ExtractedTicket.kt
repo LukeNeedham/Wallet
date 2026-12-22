@@ -1,0 +1,11 @@
+package com.lukeneedham.wallet.domain
+
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+
+/** What [TicketTextParser] found in the text of a ticket. Each field is null when nothing usable was found. */
+data class ExtractedTicket(
+    val title: String?,
+    val date: LocalDate?,
+    val time: LocalTime?,
+)

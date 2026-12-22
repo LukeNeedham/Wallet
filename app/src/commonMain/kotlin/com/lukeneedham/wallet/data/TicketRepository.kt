@@ -1,0 +1,14 @@
+package com.lukeneedham.wallet.data
+
+import com.lukeneedham.wallet.domain.NewTicket
+import com.lukeneedham.wallet.domain.Ticket
+import kotlinx.coroutines.flow.Flow
+
+/** Where the tickets are kept. Nothing is ever deleted from it: a ticket that has passed is only shown on another page. */
+interface TicketRepository {
+    /** Every ticket, in no particular order. Emits again whenever one is added. */
+    fun observeAll(): Flow<List<Ticket>>
+
+    /** Saves [ticket] and returns the id it was given. */
+    suspend fun add(ticket: NewTicket): Long
+}

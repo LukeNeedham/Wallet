@@ -1,0 +1,15 @@
+package com.lukeneedham.wallet.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+/** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
+@Composable
+fun TicketPage(ticketId: Long, onBack: () -> Unit) {
+    val viewModel = koinViewModel<TicketViewModel>(parameters = { parametersOf(ticketId) })
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    TicketPageContent(state = state, onBack = onBack, onPageShown = viewModel::onPageShown)
+}

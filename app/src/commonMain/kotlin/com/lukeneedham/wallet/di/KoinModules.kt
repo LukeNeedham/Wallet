@@ -1,7 +1,13 @@
 package com.lukeneedham.wallet.di
 
-import com.lukeneedham.wallet.ui.SettingsViewModel
 import com.lukeneedham.common.DebugKit
+import com.lukeneedham.wallet.data.SystemTodayProvider
+import com.lukeneedham.wallet.data.TodayProvider
+import com.lukeneedham.wallet.ui.ImportViewModel
+import com.lukeneedham.wallet.ui.PreviousViewModel
+import com.lukeneedham.wallet.ui.SettingsViewModel
+import com.lukeneedham.wallet.ui.TicketViewModel
+import com.lukeneedham.wallet.ui.UpcomingViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -10,8 +16,13 @@ import org.koin.dsl.module
 object KoinModules {
 
     private val app = module {
+        single<TodayProvider> { SystemTodayProvider() }
         viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled) }
+        viewModel { UpcomingViewModel(get(), get()) }
+        viewModel { PreviousViewModel(get(), get()) }
+        viewModel { (ticketId: Long) -> TicketViewModel(ticketId, get(), get(), get(), get()) }
+        viewModel { (sourceUri: String) -> ImportViewModel(sourceUri, get(), get(), get(), get(), get(), get()) }
     }
 
-    val modules: List<Module> = listOf(app)
+    val modules: List<Module> = listOf(app, platformModule())
 }

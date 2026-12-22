@@ -9,12 +9,28 @@ import com.lukeneedham.common.ui.LogsPage
 
 /** Calls the page of [route], with the navigation as lambdas. The only place that calls a page. */
 @Composable
-fun Router(backStack: NavBackStack<NavKey>, route: Route) {
+fun Router(backStack: NavBackStack<NavKey>, route: Route, onPickFile: () -> Unit) {
     // The common actions are defined once here, never repeated in each branch
     fun navigateTo(target: Route) { backStack.add(target) }
     fun onBack() { backStack.removeLastOrNull() }
 
     when (route) { // exhaustive: no `else`
+        Route.Upcoming -> UpcomingPage(
+            onOpenTicket = { ticketId -> navigateTo(Route.Ticket(ticketId)) },
+            onOpenPrevious = { navigateTo(Route.Previous) },
+            onOpenSettings = { navigateTo(Route.Settings) },
+            onAddTicket = onPickFile,
+        )
+
+        Route.Previous -> PreviousPage(
+            onBack = ::onBack,
+            onOpenTicket = { ticketId -> navigateTo(Route.Ticket(ticketId)) },
+        )
+
+        is Route.Ticket -> TicketPage(ticketId = route.ticketId, onBack = ::onBack)
+
+        is Route.Import -> ImportPage(sourceUri = route.sourceUri, onDone = ::onBack)
+
         Route.Settings -> SettingsPage(onOpenDebug = { navigateTo(Route.Debug) })
 
         Route.Debug -> DebugPage(

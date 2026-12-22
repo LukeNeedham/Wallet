@@ -1,0 +1,197 @@
+package com.lukeneedham.wallet.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.lukeneedham.common.logger.Logger
+import com.lukeneedham.wallet.data.PdfPageRenderer
+import com.lukeneedham.wallet.data.StagedTicket
+import com.lukeneedham.wallet.data.TicketFiles
+import com.lukeneedham.wallet.data.TicketImporter
+import com.lukeneedham.wallet.data.TicketRepository
+import com.lukeneedham.wallet.data.TicketTextExtractor
+import com.lukeneedham.wallet.data.TodayProvider
+import com.lukeneedham.wallet.domain.NewTicket
+import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketTextParser
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+
+/**
+ * Takes the file that was shared, reads the title, the date and the time from it, and saves the ticket once the user has checked them.
+ * The copy of the file is deleted again when the user leaves without saving.
+ */
+class ImportViewModel(
+    private val sourceUri: String,
+    private val importer: TicketImporter,
+    private val textExtractor: TicketTextExtractor,
+    private val pdfPageRenderer: PdfPageRenderer,
+    private val repository: TicketRepository,
+    private val todayProvider: TodayProvider,
+    private val files: TicketFiles,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ImportUiState())
+    val uiState: StateFlow<ImportUiState> = _uiState.asStateFlow()
+
+    private val savedEvents = Channel<Unit>(Channel.BUFFERED)
+
+    /** Emits once, when the ticket is saved. */
+    val saved: Flow<Unit> = savedEvents.receiveAsFlow()
+
+    private var staged: StagedTicket? = null
+    private var isSaved = false
+
+    init {
+        viewModelScope.launch { copyAndRead() }
+    }
+
+    fun onTitleChange(title: String) = edit { it.copy(title = title) }
+
+    fun onDateChange(dateText: String) = edit { it.copy(dateText = dateText) }
+
+    fun onTimeChange(timeText: String) = edit { it.copy(timeText = timeText) }
+
+    fun onSave() {
+        val state = _uiState.value
+        val ticket = staged ?: return
+        val date = parseDate(state.dateText)
+        if (!state.canSave || date == null) return
+        edit { it.copy(isSaving = true, hasSaveFailed = false) }
+        viewModelScope.launch {
+            try {
+                repository.add(
+                    NewTicket(
+                        title = state.title.trim(),
+                        fileName = ticket.fileName,
+                        kind = ticket.kind,
+                        date = date,
+                        time = parseTime(state.timeText),
+                    ),
+                )
+                isSaved = true
+                savedEvents.send(Unit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Cannot save the ticket", e)
+                edit { it.copy(isSaving = false, hasSaveFailed = true) }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        // The copy is the user's ticket for good only once it is saved
+        if (!isSaved) staged?.let { importer.discard(it.fileName) }
+    }
+
+    private suspend fun copyAndRead() {
+        val ticket = try {
+            // Not cancelled half way: a copy that nobody knows about would stay in the storage for good
+            withContext(NonCancellable) { importer.stage(sourceUri) }
+        } catch (e: Exception) {
+            Logger.e("Cannot import $sourceUri", e)
+            _uiState.update { it.copy(phase = ImportPhase.Failed) }
+            return
+        }
+        if (!currentCoroutineContext().isActive) {
+            // The user left while the file was being copied: onCleared did not know of it yet
+            importer.discard(ticket.fileName)
+            return
+        }
+        staged = ticket
+        _uiState.update {
+            it.copy(
+                phase = ImportPhase.Ready,
+                kind = ticket.kind,
+                fileUri = files.uriOf(ticket.fileName),
+            )
+        }
+        if (ticket.kind == TicketKind.Pdf) viewModelScope.launch { drawPages(ticket) }
+
+        val text = try {
+            textExtractor.extractText(ticket)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Cannot read the text of the ticket", e)
+            ""
+        }
+        val extracted = TicketTextParser.parse(text, todayProvider.today.first())
+        val title = extracted.title ?: ticket.suggestedTitle
+        val foundNothing = extracted.title == null && extracted.date == null && extracted.time == null
+        // What the user has typed while the ticket was being read is kept: only the boxes still empty are filled
+        edit { state ->
+            state.copy(
+                extraction = if (foundNothing) ExtractionStatus.NothingFound else ExtractionStatus.Done,
+                title = state.title.ifBlank { title.orEmpty() },
+                dateText = state.dateText.ifBlank { extracted.date?.toString().orEmpty() },
+                timeText = state.timeText.ifBlank { extracted.time?.toString().orEmpty() },
+            )
+        }
+    }
+
+    private suspend fun drawPages(ticket: StagedTicket) {
+        val pages = try {
+            pdfPageRenderer.render(ticket.fileName, pageWidthPx, maxPages)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Cannot draw the PDF", e)
+            emptyList()
+        }
+        _uiState.update { it.copy(pdfPages = pages) }
+    }
+
+    /** Applies [change], then works out again what the boxes say about the date and the time, and whether the ticket can be saved. */
+    private fun edit(change: (ImportUiState) -> ImportUiState) {
+        _uiState.update { state ->
+            val changed = change(state)
+            val date = parseDate(changed.dateText)
+            val time = parseTime(changed.timeText)
+            val isTimeInvalid = changed.timeText.isNotBlank() && time == null
+            changed.copy(
+                isDateInvalid = changed.dateText.isNotBlank() && date == null,
+                isTimeInvalid = isTimeInvalid,
+                canSave = changed.phase == ImportPhase.Ready && !changed.isSaving &&
+                    changed.title.isNotBlank() && date != null && !isTimeInvalid,
+            )
+        }
+    }
+
+    private fun parseDate(text: String): LocalDate? = try {
+        LocalDate.parse(text.trim())
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+    /** `19:30`, and `9:30` too. */
+    private fun parseTime(text: String): LocalTime? {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return null
+        return try {
+            LocalTime.parse(if (singleDigitHour.matches(trimmed)) "0$trimmed" else trimmed)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    private companion object {
+        const val pageWidthPx = 1400
+        const val maxPages = 5
+        val singleDigitHour = Regex("""\d:\d{2}""")
+    }
+}
