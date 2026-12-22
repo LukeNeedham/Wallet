@@ -42,7 +42,7 @@ object TicketTextParser {
         val chosenDate = dates.firstOrNull { it.date >= today } ?: dates.firstOrNull()
         val time = findTime(text, chosenDate?.position)
         return ExtractedTicket(
-            title = findTitle(text),
+            title = findTitle(text, chosenDate?.position, type),
             date = chosenDate?.date,
             time = time,
             type = type,
@@ -143,18 +143,34 @@ object TicketTextParser {
         }
     }
 
-    /** The first line that reads like a name: some letters, and not just a date, a time or a web address. */
-    private fun findTitle(text: String): String? =
-        text.lineSequence()
+    /**
+     * The title of the event. A museum or gallery ticket starts with the venue's own pages of advertising, so its title is the name just
+     * above the date; any other ticket gets the first line that reads like a name.
+     */
+    private fun findTitle(text: String, datePosition: Int?, type: TicketType?): String? {
+        if (type == TicketType.Museum && datePosition != null) titleAboveDate(text, datePosition)?.let { return it }
+        return text.lineSequence()
             .map { it.trim() }
-            .firstOrNull { line ->
-                line.count { it.isLetter() } >= 4 &&
-                    !timeOrDateOnly.matches(line) &&
-                    !line.startsWith("http", ignoreCase = true) &&
-                    !line.startsWith("www.", ignoreCase = true) &&
-                    !isDateLine(line)
-            }
+            .firstOrNull { isTitleLine(it) }
             ?.take(maxTitleLength)
+    }
+
+    /** The name written just above the line of the date. A name that ends with a colon goes on in the line after it (`Show:` and `Subtitle`). */
+    private fun titleAboveDate(text: String, datePosition: Int): String? {
+        val dateLine = text.substring(0, datePosition).count { it == '\n' }
+        val above = text.split('\n').take(dateLine).map { it.trim() }.filter { it.isNotEmpty() }
+        val last = above.lastOrNull()?.takeIf { isTitleLine(it) } ?: return null
+        val first = above.getOrNull(above.size - 2)?.takeIf { it.endsWith(":") && isTitleLine(it) }
+        return (if (first != null) "$first $last" else last).take(maxTitleLength)
+    }
+
+    /** A line that reads like a name: some letters, and not just a date, a time or a web address. */
+    private fun isTitleLine(line: String): Boolean =
+        line.count { it.isLetter() } >= 4 &&
+            !timeOrDateOnly.matches(line) &&
+            !line.startsWith("http", ignoreCase = true) &&
+            !line.startsWith("www.", ignoreCase = true) &&
+            !isDateLine(line)
 
     private fun isDateLine(line: String): Boolean =
         dayFirstDate.matches(line) || monthFirstDate.matches(line)

@@ -6,9 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.wallet.data.PdfPageRenderer
+import com.lukeneedham.wallet.data.TicketCodeImages
 import com.lukeneedham.wallet.data.TicketFiles
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TodayProvider
+import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketSchedule
 import kotlinx.coroutines.CancellationException
@@ -30,12 +32,17 @@ class TicketViewModel(
     private val todayProvider: TodayProvider,
     private val files: TicketFiles,
     private val pdfPageRenderer: PdfPageRenderer,
+    private val codeImages: TicketCodeImages,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TicketUiState())
     val uiState: StateFlow<TicketUiState> = _uiState.asStateFlow()
 
     private val drawingJobs = mutableMapOf<Long, Job>()
+    private val codeJobs = mutableMapOf<Long, Job>()
+
+    /** The index of the ticket that is shown. */
+    private var shownIndex = 0
 
     init {
         viewModelScope.launch {
@@ -48,9 +55,16 @@ class TicketViewModel(
     private suspend fun keepTicketsUpToDate() {
         repository.observeAll().collect { tickets ->
             val byId = tickets.associateBy { it.id }
+            // A ticket whose codes were read again: the pictures of the old ones are let go, and cut again for the new ones
+            val reRead = _uiState.value.items.map { it.ticket }.filter { old -> byId[old.id]?.let { it.passes != old.passes } == true }.map { it.id }
+            reRead.forEach { id -> codeJobs.remove(id)?.cancel() }
             _uiState.update { state ->
-                state.copy(items = state.items.map { item -> byId[item.ticket.id]?.let { item.copy(ticket = it) } ?: item })
+                state.copy(
+                    items = state.items.map { item -> byId[item.ticket.id]?.let { item.copy(ticket = it) } ?: item },
+                    codeImages = state.codeImages.filterKeys { it !in reRead },
+                )
             }
+            if (reRead.isNotEmpty()) onPageShown(shownIndex)
         }
     }
 
@@ -73,11 +87,15 @@ class TicketViewModel(
         }
     }
 
+    fun onSectionChange(section: TicketSection) = _uiState.update { it.copy(section = section) }
+
     /** The user is looking at the ticket at [index]: draws its PDF, and the PDFs next to it so that a swipe finds them ready. */
     fun onPageShown(index: Int) {
+        shownIndex = index
         val items = _uiState.value.items
-        val wanted = (index - 1..index + 1)
-            .mapNotNull { items.getOrNull(it)?.ticket }
+        val nearby = (index - 1..index + 1).mapNotNull { items.getOrNull(it)?.ticket }
+        drawCodes(nearby.filter { it.passCodes.isNotEmpty() })
+        val wanted = nearby
             .filter { it.kind == TicketKind.Pdf }
             .map { it.id }
             .toSet()
@@ -99,6 +117,31 @@ class TicketViewModel(
                         emptyList()
                     }
                     _uiState.update { it.copy(pdfPages = it.pdfPages + (ticket.id to pages)) }
+                }
+            }
+    }
+
+    /** Cuts the codes out of the files of [tickets], and lets go of the pictures of the other tickets: they are big. */
+    private fun drawCodes(tickets: List<Ticket>) {
+        val wanted = tickets.map { it.id }.toSet()
+        _uiState.update { state -> state.copy(codeImages = state.codeImages.filterKeys { it in wanted }) }
+        codeJobs.keys.filter { it !in wanted }.forEach { codeJobs.remove(it)?.cancel() }
+
+        tickets
+            .filter { it.id !in codeJobs && it.id !in _uiState.value.codeImages }
+            .forEach { ticket ->
+                codeJobs[ticket.id] = viewModelScope.launch {
+                    val pictures = ticket.passCodes.map { passCode ->
+                        try {
+                            codeImages.render(ticket.fileName, ticket.kind, passCode.code)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Logger.e("Cannot cut a code out of ticket ${ticket.id}", e)
+                            null
+                        }
+                    }
+                    _uiState.update { it.copy(codeImages = it.codeImages + (ticket.id to pictures)) }
                 }
             }
     }

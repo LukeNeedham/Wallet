@@ -11,6 +11,7 @@ enum class TicketType(val group: TicketGroup, val detailFields: List<TicketDetai
     Concert(TicketGroup.Show, listOf(TicketDetailField.Duration)),
     Theatre(TicketGroup.Show, listOf(TicketDetailField.Duration)),
     Cinema(TicketGroup.Show, listOf(TicketDetailField.Duration)),
+    Museum(TicketGroup.Attraction, emptyList()),
     Other(TicketGroup.Other, emptyList()),
     ;
 

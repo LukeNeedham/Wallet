@@ -19,6 +19,7 @@ fun TicketPage(ticketId: Long, onBack: () -> Unit, onEdit: (Long) -> Unit) {
         onEdit = onEdit,
         onOpenMap = onOpenMap,
         onPageShown = viewModel::onPageShown,
+        onSectionChange = viewModel::onSectionChange,
         onRenderPdfRegion = viewModel::renderPdfRegion,
     )
 }

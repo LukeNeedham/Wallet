@@ -10,4 +10,11 @@ data class TicketUiState(
     val initialPage: Int = 0,
     /** The pages of the PDF tickets that are shown or next to the one shown, by ticket id. Empty when the PDF could not be drawn. */
     val pdfPages: Map<Long, List<ImageBitmap>> = emptyMap(),
+    /** What the cards show: the documents, or the codes of the tickets that have some. */
+    val section: TicketSection = TicketSection.Document,
+    /**
+     * The pictures of the codes of the tickets that are shown or next to the one shown, by ticket id, in the order of `Ticket.passCodes`.
+     * An entry is null when that code could not be cut out of the file.
+     */
+    val codeImages: Map<Long, List<ImageBitmap?>> = emptyMap(),
 )

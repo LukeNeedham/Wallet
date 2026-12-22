@@ -12,6 +12,7 @@ object TicketTypeDetector {
         TicketType.Bus to words("bus", "coach", "flixbus", "megabus", "national express", "stagecoach", "busway"),
         TicketType.Cinema to words("cinema", "film", "movie", "odeon", "vue", "cineworld", "screen", "showcase", "imax", "picturehouse"),
         TicketType.Concert to words("concert", "gig", "tour", "festival", "arena", "live", "band", "orchestra", "symphony", "standing"),
+        TicketType.Museum to words("museum", "museums", "gallery", "exhibition", "exhibit", "timed entry", "admission", "aquarium", "visitor attraction"),
         TicketType.Theatre to words("theatre", "theater", "musical", "stalls", "dress circle", "west end", "opera", "ballet", "comedy", "playhouse", "royal circle"),
     )
 

@@ -27,6 +27,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = ticket.kind.name,
             type = ticket.type.name,
             details = TicketDetailsCodec.encode(ticket.details),
+            passes = TicketPassesCodec.encode(ticket.passes),
             originName = ticket.journey.origin.name,
             originAddress = ticket.journey.origin.address,
             originZone = ticket.journey.origin.timeZone,
@@ -48,6 +49,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = ticket.kind.name,
             type = ticket.type.name,
             details = TicketDetailsCodec.encode(ticket.details),
+            passes = TicketPassesCodec.encode(ticket.passes),
             originName = ticket.journey.origin.name,
             originAddress = ticket.journey.origin.address,
             originZone = ticket.journey.origin.timeZone,
@@ -70,6 +72,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = TicketKind.valueOf(row.kind),
             type = TicketType.valueOf(row.type),
             details = TicketDetailsCodec.decode(row.details),
+            passes = TicketPassesCodec.decode(row.passes),
             journey = Journey(
                 origin = TicketPlace(row.originName.orEmpty(), row.originAddress.orEmpty(), row.originZone),
                 destination = TicketPlace(row.destinationName.orEmpty(), row.destinationAddress.orEmpty(), row.destinationZone),

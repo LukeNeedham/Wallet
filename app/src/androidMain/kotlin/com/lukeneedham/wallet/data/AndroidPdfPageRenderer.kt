@@ -18,6 +18,13 @@ private const val maxSidePx = 4096
 /** [PdfPageRenderer] on the PdfRenderer of Android. */
 class AndroidPdfPageRenderer(private val files: AndroidTicketFiles) : PdfPageRenderer {
 
+    override suspend fun pageCount(fileName: String): Int =
+        withContext(Dispatchers.IO) {
+            ParcelFileDescriptor.open(files.fileOf(fileName), ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+                PdfRenderer(descriptor).use { renderer -> renderer.pageCount }
+            }
+        }
+
     override suspend fun render(fileName: String, widthPx: Int, maxPages: Int): List<ImageBitmap> =
         withContext(Dispatchers.IO) {
             ParcelFileDescriptor.open(files.fileOf(fileName), ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->

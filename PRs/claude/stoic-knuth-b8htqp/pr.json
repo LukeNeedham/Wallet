@@ -1,0 +1,18 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24zQGbEASrhnokGADc",
+  "description": "- **Museum type**: a new type **Museum**, in a new group **Attraction**, with its own icon. It is guessed from words such as museum, gallery, exhibition, timed entry and admission.\n- **Title of a museum ticket**: these tickets start with the venue's adverts, so the title is the name written just above the date (a name that ends with a colon goes on in the next line: `You Gotta Get A Gimmick:` + `The Paul O'Grady Story`). Other types keep the old rule.\n- **Several tickets in one file**: every page of a PDF that has a QR code or barcode is one ticket. The ticket page shows how many tickets the file has and the name on each (`2 tickets · Luke Needham ×2`), read from the line next to the code (`Name - BOOKING-REF`, or `Ticket holder: Name`). A page with several codes and as many names is several tickets.\n- **QR codes and barcodes**: found with ML Kit barcode scanning when a ticket is added. The small code of an advert (under half the size of the biggest on the page) is left out. The position of each code is saved with the ticket (database migration 4 to 5), not a picture.\n- **Codes section**: a Ticket / Codes switch on the ticket page. Codes shows only the codes, one to a page (swipe up and down), each cut out of the file sharp and with its border, on white, under the name of the person it is for.\n- **Add ticket**: shows how many tickets and codes were found. Saving waits until the codes are read, so they are never lost.\n- **Edit**: the refresh button reads the codes again too, for tickets saved before this.\n- **Not done**: the names cannot be edited by hand yet, and a ticket whose names are not written as above gets codes without a name.",
+  "testing": [
+    "Share the Tickets Wirral PDF (Williamson Art Gallery, two pages) to Wallet: the Type box says Attraction · Museum and the title is You Gotta Get A Gimmick: The Paul O'Grady Story, not the advert text.",
+    "On Add ticket, check that the date is 29 December 2026, the time is 14:00 and a line says 2 tickets · Luke Needham ×2 and Codes found: 2.",
+    "Tap Save: you are back on Upcoming and the ticket is listed with the museum icon.",
+    "Open the ticket: under the type and date it says 2 tickets · Luke Needham ×2, and there are two buttons, Ticket and Codes · 2.",
+    "Tap Codes: the card shows one QR code on white with the name Luke Needham above it and QR code · 1 of 2. Swipe up: the second code, 2 of 2. The small advert QR code is not among them.",
+    "Scan the QR code on the screen with another phone: it reads the same as the QR code of the PDF.",
+    "Tap Ticket: the PDF is shown again and zooms as before.",
+    "Share an image of a ticket with a QR code (a photo of a train ticket, say): on Add ticket it says Codes found: 1, and after saving the Codes button shows that code.",
+    "Share a ticket with no QR code or barcode: nothing about codes shows on Add ticket, the ticket saves, and the ticket page has no Ticket / Codes buttons.",
+    "Open a ticket saved before this update (it has no Codes button), tap the pencil, then the refresh icon, and Save changes: the ticket now shows its tickets and the Codes button if the file has codes.",
+    "Tap the Type box on the Edit ticket page: a heading Attraction with Museum under it is in the menu between Show and Other."
+  ]
+}

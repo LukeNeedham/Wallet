@@ -43,6 +43,12 @@ class TicketTypeDetectorTest {
 
     @Test
     fun aTextThatMatchesNothingGivesNull() {
-        assertNull(TicketTypeDetector.detect("Museum of London, adult entry"))
+        assertNull(TicketTypeDetector.detect("Adult entry, one person"))
+    }
+
+    @Test
+    fun aMuseumOrGalleryIsAMuseum() {
+        assertEquals(TicketType.Museum, TicketTypeDetector.detect("Museum of London, adult entry"))
+        assertEquals(TicketType.Museum, TicketTypeDetector.detect("Williamson Art Gallery\nFlexible Timed Entry - 2:00 PM\nFree Admission - £0.00"))
     }
 }

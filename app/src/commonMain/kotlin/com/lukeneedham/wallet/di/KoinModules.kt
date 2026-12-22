@@ -21,9 +21,9 @@ object KoinModules {
         viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled) }
         viewModel { UpcomingViewModel(get(), get()) }
         viewModel { PreviousViewModel(get(), get()) }
-        viewModel { (ticketId: Long) -> TicketViewModel(ticketId, get(), get(), get(), get()) }
-        viewModel { (ticketId: Long) -> EditViewModel(ticketId, get(), get(), get()) }
-        viewModel { (sourceUri: String) -> ImportViewModel(sourceUri, get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { (ticketId: Long) -> TicketViewModel(ticketId, get(), get(), get(), get(), get()) }
+        viewModel { (ticketId: Long) -> EditViewModel(ticketId, get(), get(), get(), get()) }
+        viewModel { (sourceUri: String) -> ImportViewModel(sourceUri, get(), get(), get(), get(), get(), get(), get(), get()) }
     }
 
     val modules: List<Module> = listOf(app, platformModule())

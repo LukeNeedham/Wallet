@@ -17,7 +17,7 @@ class FakeTicketRepository(initial: List<Ticket> = emptyList()) : TicketReposito
     override suspend fun add(ticket: NewTicket): Long {
         added += ticket
         val id = tickets.value.size + 1L
-        tickets.value = tickets.value + Ticket(id, ticket.title, ticket.fileName, ticket.kind, ticket.type, ticket.date, ticket.time)
+        tickets.value = tickets.value + Ticket(id, ticket.title, ticket.fileName, ticket.kind, ticket.type, ticket.date, ticket.time, passes = ticket.passes)
         return id
     }
 

@@ -24,7 +24,11 @@ import androidx.compose.ui.text.TextStyle
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukeneedham.wallet.domain.PageBox
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketCode
+import com.lukeneedham.wallet.domain.TicketCodeKind
+import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
@@ -38,7 +42,10 @@ import com.lukeneedham.wallet.ui.components.IconAction
 import com.lukeneedham.wallet.ui.components.JourneyPlaces
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.PagerDots
+import com.lukeneedham.wallet.ui.components.TicketCodesViewer
+import com.lukeneedham.wallet.ui.components.TicketSectionSwitch
 import com.lukeneedham.wallet.ui.components.TicketViewer
+import com.lukeneedham.wallet.ui.components.ticketPassesText
 import com.lukeneedham.wallet.ui.components.ticketDetailsText
 import com.lukeneedham.wallet.ui.components.ticketTypeText
 import com.lukeneedham.wallet.ui.components.ticketWhenText
@@ -55,6 +62,7 @@ internal fun TicketPageContent(
     onEdit: (ticketId: Long) -> Unit,
     onOpenMap: (String) -> Unit,
     onPageShown: (Int) -> Unit,
+    onSectionChange: (TicketSection) -> Unit,
     onRenderPdfRegion: suspend (ticketId: Long, pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
     val theme = AppTheme.current
@@ -126,6 +134,21 @@ internal fun TicketPageContent(
                     ),
                 )
             }
+            val passesText = ticketPassesText(shown.ticket.passes)
+            if (passesText.isNotEmpty()) {
+                BasicText(
+                    text = passesText,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
+                    style = TextStyle(
+                        color = theme.colors.text.secondary,
+                        fontFamily = theme.typefaces.body,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    ),
+                )
+            }
             if (shown.ticket.type.hasJourney) {
                 JourneyPlaces(
                     journey = shown.ticket.journey,
@@ -133,6 +156,14 @@ internal fun TicketPageContent(
                     departureTime = shown.ticket.time,
                     onOpenMap = onOpenMap,
                     modifier = Modifier.padding(start = 72.dp, end = 8.dp, bottom = 8.dp),
+                )
+            }
+            if (shown.ticket.passCodes.isNotEmpty()) {
+                TicketSectionSwitch(
+                    section = state.section,
+                    codeCount = shown.ticket.passCodes.size,
+                    onSelect = onSectionChange,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
             }
             HorizontalPager(
@@ -149,13 +180,18 @@ internal fun TicketPageContent(
                         .clip(RoundedCornerShape(20.dp))
                         .background(theme.colors.card),
                 ) {
-                    TicketViewer(
-                        kind = item.ticket.kind,
-                        fileUri = item.fileUri,
-                        title = item.ticket.title,
-                        pdfPages = if (item.ticket.kind == TicketKind.Pdf) state.pdfPages[item.ticket.id] else null,
-                        renderPdfRegion = { page, width, region -> onRenderPdfRegion(item.ticket.id, page, width, region) },
-                    )
+                    // A ticket that has no code shows its document whatever was chosen
+                    if (state.section == TicketSection.Codes && item.ticket.passCodes.isNotEmpty()) {
+                        TicketCodesViewer(codes = item.ticket.passCodes, images = state.codeImages[item.ticket.id])
+                    } else {
+                        TicketViewer(
+                            kind = item.ticket.kind,
+                            fileUri = item.fileUri,
+                            title = item.ticket.title,
+                            pdfPages = if (item.ticket.kind == TicketKind.Pdf) state.pdfPages[item.ticket.id] else null,
+                            renderPdfRegion = { page, width, region -> onRenderPdfRegion(item.ticket.id, page, width, region) },
+                        )
+                    }
                 }
             }
             if (state.items.size in 2..maxDots) {
@@ -191,6 +227,43 @@ private fun Preview() {
             onEdit = {},
             onOpenMap = {},
             onPageShown = {},
+            onSectionChange = {},
+            onRenderPdfRegion = { _, _, _, _ -> null },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewCodes() {
+    val box = PageBox(0.1f, 0.15f, 0.3f, 0.25f)
+    val first = TicketCode("one", TicketCodeKind.Qr, 0, box)
+    val second = TicketCode("two", TicketCodeKind.Qr, 1, box)
+    AppTheme {
+        TicketPageContent(
+            state = TicketUiState(
+                isLoading = false,
+                items = listOf(
+                    TicketPageItem(
+                        Ticket(
+                            1, "You Gotta Get A Gimmick: The Paul O'Grady Story", "a", TicketKind.Pdf, TicketType.Museum,
+                            LocalDate(2026, 12, 29), LocalTime(14, 0),
+                            passes = listOf(
+                                TicketPass("Luke Needham", listOf(first)),
+                                TicketPass("Sam Needham", listOf(second)),
+                            ),
+                        ),
+                        "",
+                    ),
+                ),
+                section = TicketSection.Codes,
+                codeImages = mapOf(1L to listOf(null, null)),
+            ),
+            onBack = {},
+            onEdit = {},
+            onOpenMap = {},
+            onPageShown = {},
+            onSectionChange = {},
             onRenderPdfRegion = { _, _, _, _ -> null },
         )
     }
@@ -206,6 +279,7 @@ private fun PreviewLoading() {
             onEdit = {},
             onOpenMap = {},
             onPageShown = {},
+            onSectionChange = {},
             onRenderPdfRegion = { _, _, _, _ -> null },
         )
     }
