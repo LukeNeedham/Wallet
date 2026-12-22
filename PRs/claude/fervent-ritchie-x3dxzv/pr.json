@@ -1,7 +1,7 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj26YfWQnVfoB3S1sv94",
-  "description": "- **Duration**: on the form of a bus, train or flight ticket the duration can no longer be edited. It is always the distance between the departure and the arrival (in their time zones), and is shown read-only.\n- **Time zone**: under each place there is now a time zone box. Tapping it turns it into a search box with the keyboard and lists the matching zones right under it, each with its offset from UTC. If the zone that was found for a place is wrong (or none was found), pick the right one; the duration is worked out again.\n- **Time fields**: the time and the arrival time open a number keyboard (type `1930` to get `19:30`), with a clock button next to each that opens the standard Material time picker dialog.",
+  "description": "- **Duration**: on the form of a bus, train or flight ticket the duration can no longer be edited. It is always the distance between the departure and the arrival (in their time zones), and is shown read-only.\n- **Time zone**: under each place there is now a time zone box. Tapping it turns it into a search box with the keyboard and lists the matching zones right under it, each with its offset from UTC. If the zone that was found for a place is wrong (or none was found), pick the right one; the duration is worked out again.\n- **Time fields**: the time and the arrival time open a number keyboard (type `1930` to get `19:30`), with a clock button next to each that opens the standard Material time picker dialog.\n- **Database downgrade**: installing this build over one with a newer database (another branch's build) no longer crashes with \"A migration from 5 to 4 was required but not found\". A newer database is rebuilt to this build's tickets table: the columns this build does not know are dropped, the tickets and their files stay.",
   "testing": [
     "Edit a bus, train or flight ticket with an arrival time: the Duration box shows the length of the journey and cannot be edited.",
     "Change the arrival time: the Duration updates by itself.",
@@ -10,6 +10,7 @@
     "Tap the Time box: a number keyboard appears. Type 1930 and see 19:30.",
     "Tap the clock button next to Time: the Material radial time picker opens; pick a time and press OK, and the box shows it.",
     "Do the same with the Arrival time box.",
-    "Type 2599 in a time box: an error asks for a valid time and Save is disabled."
+    "Type 2599 in a time box: an error asks for a valid time and Save is disabled.",
+    "Install a build of another branch whose database version is newer (for example the one that adds ticket passes), open it and save a ticket, then install this build over it and open the app: it opens without crashing and the tickets are still listed."
   ]
 }
