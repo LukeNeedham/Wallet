@@ -114,6 +114,7 @@ private fun Fields(
     state: ImportUiState,
     onTitleChange: (String) -> Unit,
     onTypeChange: (TicketType) -> Unit,
+    onDetailChange: (TicketDetailField, String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
     modifier: Modifier,
