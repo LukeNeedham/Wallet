@@ -9,4 +9,6 @@ data class ExtractedTicket(
     val date: LocalDate?,
     val time: LocalTime?,
     val type: TicketType? = null,
+    /** The extra fields of the detected [type] that were found. */
+    val details: Map<TicketDetailField, String> = emptyMap(),
 )

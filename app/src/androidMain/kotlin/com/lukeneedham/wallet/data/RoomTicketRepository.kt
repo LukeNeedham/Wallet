@@ -24,6 +24,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             fileName = ticket.fileName,
             kind = ticket.kind.name,
             type = ticket.type.name,
+            details = TicketDetailsCodec.encode(ticket.details),
             date = ticket.date.toString(),
             time = ticket.time?.toString(),
         ),
@@ -36,6 +37,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             fileName = ticket.fileName,
             kind = ticket.kind.name,
             type = ticket.type.name,
+            details = TicketDetailsCodec.encode(ticket.details),
             date = ticket.date.toString(),
             time = ticket.time?.toString(),
         ),
@@ -49,6 +51,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             fileName = row.fileName,
             kind = TicketKind.valueOf(row.kind),
             type = TicketType.valueOf(row.type),
+            details = TicketDetailsCodec.decode(row.details),
             date = LocalDate.parse(row.date),
             time = row.time?.let { LocalTime.parse(it) },
         )

@@ -25,6 +25,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
@@ -37,6 +38,7 @@ import com.lukeneedham.wallet.ui.components.IconAction
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.PagerDots
 import com.lukeneedham.wallet.ui.components.TicketViewer
+import com.lukeneedham.wallet.ui.components.ticketDetailsText
 import com.lukeneedham.wallet.ui.components.ticketTypeText
 import com.lukeneedham.wallet.ui.components.ticketWhenText
 import com.lukeneedham.wallet.ui.theme.AppTheme
@@ -107,6 +109,21 @@ internal fun TicketPageContent(
                     lineHeight = 20.sp,
                 ),
             )
+            val detailsText = ticketDetailsText(shown.ticket.type, shown.ticket.details)
+            if (detailsText.isNotEmpty()) {
+                BasicText(
+                    text = detailsText,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
+                    style = TextStyle(
+                        color = theme.colors.text.secondary,
+                        fontFamily = theme.typefaces.body,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    ),
+                )
+            }
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -152,7 +169,10 @@ private fun Preview() {
             state = TicketUiState(
                 isLoading = false,
                 items = listOf(
-                    TicketPageItem(Ticket(1, "Hamilton", "a", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30)), ""),
+                    TicketPageItem(Ticket(
+                            1, "Hamilton", "a", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30),
+                            details = mapOf(TicketDetailField.Duration to "2h 45m"),
+                        ), ""),
                     TicketPageItem(Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, TicketType.Train, LocalDate(2027, 1, 3), null), ""),
                 ),
             ),

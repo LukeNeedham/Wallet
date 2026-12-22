@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.tooling.preview.Preview
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.ui.ExtractionStatus
@@ -38,6 +39,7 @@ private fun ImportPageScreenshot() {
         extraction = ExtractionStatus.Done,
         title = "Hamilton, Victoria Palace Theatre",
         type = TicketType.Theatre,
+        details = mapOf(TicketDetailField.Duration to "2h 45m"),
         isTypeDetected = true,
         dateText = "2026-12-29",
         timeText = "19:30",
@@ -48,6 +50,7 @@ private fun ImportPageScreenshot() {
             state = state,
             onTitleChange = {},
             onTypeChange = {},
+            onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
             onSave = {},

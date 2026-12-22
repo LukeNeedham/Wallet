@@ -12,4 +12,6 @@ data class Ticket(
     val type: TicketType,
     val date: LocalDate,
     val time: LocalTime?,
+    /** The extra fields of the ticket's type that have a value. */
+    val details: Map<TicketDetailField, String> = emptyMap(),
 )

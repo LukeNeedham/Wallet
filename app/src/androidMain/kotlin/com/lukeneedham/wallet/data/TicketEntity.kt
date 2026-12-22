@@ -13,6 +13,7 @@ data class TicketEntity(
     val kind: String,
     /** The name of a `TicketType`. */
     @ColumnInfo(defaultValue = "Other") val type: String = "Other",
+    @ColumnInfo(defaultValue = "{}") val details: String = "{}",
     val date: String,
     val time: String?,
 )

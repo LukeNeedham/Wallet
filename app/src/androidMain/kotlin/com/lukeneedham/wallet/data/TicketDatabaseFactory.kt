@@ -16,6 +16,13 @@ object TicketDatabaseFactory {
         }
     }
 
+    /** Version 3 adds the details of a ticket (platform, flight number, ...): the tickets saved before it have none. */
+    private val addDetails = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE tickets ADD COLUMN details TEXT NOT NULL DEFAULT '{}'")
+        }
+    }
+
     fun create(context: Context): TicketDatabase =
-        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName).addMigrations(addType).build()
+        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName).addMigrations(addType, addDetails).build()
 }

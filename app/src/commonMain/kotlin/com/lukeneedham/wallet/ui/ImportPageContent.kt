@@ -21,6 +21,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import androidx.compose.ui.geometry.Rect
@@ -52,6 +53,7 @@ internal fun ImportPageContent(
     state: ImportUiState,
     onTitleChange: (String) -> Unit,
     onTypeChange: (TicketType) -> Unit,
+    onDetailChange: (TicketDetailField, String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
     onSave: () -> Unit,
@@ -91,6 +93,7 @@ internal fun ImportPageContent(
                     state = state,
                     onTitleChange = onTitleChange,
                     onTypeChange = onTypeChange,
+                    onDetailChange = onDetailChange,
                     onDateChange = onDateChange,
                     onTimeChange = onTimeChange,
                     modifier = Modifier.weight(1f, fill = false),
@@ -146,6 +149,8 @@ private fun Fields(
             isTimeInvalid = state.isTimeInvalid,
             onTitleChange = onTitleChange,
             onTypeChange = onTypeChange,
+            details = state.details,
+            onDetailChange = onDetailChange,
             onDateChange = onDateChange,
             onTimeChange = onTimeChange,
             typeHint = if (state.isTypeDetected) stringResource(Res.string.import_type_detected) else null,
@@ -201,6 +206,7 @@ private fun Preview() {
             ),
             onTitleChange = {},
             onTypeChange = {},
+            onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
             onSave = {},
@@ -218,6 +224,7 @@ private fun PreviewFailed() {
             state = ImportUiState(phase = ImportPhase.Failed),
             onTitleChange = {},
             onTypeChange = {},
+            onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
             onSave = {},

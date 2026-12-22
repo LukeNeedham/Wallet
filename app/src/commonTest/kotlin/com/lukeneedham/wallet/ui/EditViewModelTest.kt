@@ -1,6 +1,7 @@
 package com.lukeneedham.wallet.ui
 
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
@@ -62,6 +63,16 @@ class EditViewModelTest {
             Ticket(7, "Train to Leeds", "file", TicketKind.Pdf, TicketType.Train, LocalDate(2027, 2, 1), null),
             repository.updated.single(),
         )
+    }
+
+    @Test
+    fun theDetailsOfTheTypeAreSavedAndTheOthersAreNot() = runTest {
+        val viewModel = EditViewModel(7, repository)
+        viewModel.onTypeChange(TicketType.Train)
+        viewModel.onDetailChange(TicketDetailField.Platform, " 4 ")
+        viewModel.onDetailChange(TicketDetailField.Stop, "High Street")
+        viewModel.onSave()
+        assertEquals(mapOf(TicketDetailField.Platform to "4"), repository.updated.single().details)
     }
 
     @Test

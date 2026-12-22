@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.edit_save
@@ -38,6 +39,7 @@ internal fun EditPageContent(
     state: EditUiState,
     onTitleChange: (String) -> Unit,
     onTypeChange: (TicketType) -> Unit,
+    onDetailChange: (TicketDetailField, String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
     onSave: () -> Unit,
@@ -72,6 +74,8 @@ internal fun EditPageContent(
                         isTimeInvalid = state.isTimeInvalid,
                         onTitleChange = onTitleChange,
                         onTypeChange = onTypeChange,
+                        details = state.details,
+                        onDetailChange = onDetailChange,
                         onDateChange = onDateChange,
                         onTimeChange = onTimeChange,
                     )
@@ -126,12 +130,18 @@ private fun Preview() {
                 phase = EditPhase.Ready,
                 title = "Train to Edinburgh",
                 type = TicketType.Train,
+                details = mapOf(
+                    TicketDetailField.Operator to "LNER",
+                    TicketDetailField.Platform to "4",
+                    TicketDetailField.Duration to "4h 30m",
+                ),
                 dateText = "2027-01-03",
                 timeText = "08:15",
                 canSave = true,
             ),
             onTitleChange = {},
             onTypeChange = {},
+            onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
             onSave = {},
@@ -148,6 +158,7 @@ private fun PreviewNotFound() {
             state = EditUiState(phase = EditPhase.NotFound),
             onTitleChange = {},
             onTypeChange = {},
+            onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
             onSave = {},

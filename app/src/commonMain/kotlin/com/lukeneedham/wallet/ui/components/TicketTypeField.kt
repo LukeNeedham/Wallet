@@ -75,9 +75,10 @@ internal fun TicketTypeField(
                     .padding(start = 16.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                AppIcon(icon = ticketTypeIcon(selected), contentDescription = null, tint = theme.colors.text.primary)
                 BasicText(
                     text = "${ticketGroupText(selected.group)} · ${ticketTypeText(selected)}",
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(start = 12.dp),
                     style = TextStyle(
                         color = theme.colors.text.primary,
                         fontFamily = theme.typefaces.body,
@@ -145,21 +146,28 @@ private fun TypeMenu(selected: TicketType, onSelect: (TicketType) -> Unit) {
                 ),
             )
             TicketType.of(group).forEach { type ->
-                BasicText(
-                    text = ticketTypeText(type),
+                val color = if (type == selected) theme.colors.accent.background else theme.colors.text.primary
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(role = Role.Button) { onSelect(type) }
                         .defaultMinSize(minHeight = 48.dp)
                         .padding(horizontal = 24.dp, vertical = 12.dp),
-                    style = TextStyle(
-                        color = if (type == selected) theme.colors.accent.background else theme.colors.text.primary,
-                        fontFamily = theme.typefaces.body,
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontWeight = if (type == selected) FontWeight.SemiBold else FontWeight.Normal,
-                    ),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(icon = ticketTypeIcon(type), contentDescription = null, tint = color)
+                    BasicText(
+                        text = ticketTypeText(type),
+                        modifier = Modifier.padding(start = 16.dp),
+                        style = TextStyle(
+                            color = color,
+                            fontFamily = theme.typefaces.body,
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = if (type == selected) FontWeight.SemiBold else FontWeight.Normal,
+                        ),
+                    )
+                }
             }
         }
     }

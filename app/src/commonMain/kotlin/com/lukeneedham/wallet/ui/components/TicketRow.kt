@@ -73,6 +73,12 @@ internal fun TicketRow(ticket: Ticket, onClick: () -> Unit, modifier: Modifier =
                 BasicText(text = time.toString(), style = whenStyle)
             }
         }
+        AppIcon(
+            icon = ticketTypeIcon(ticket.type),
+            contentDescription = ticketTypeText(ticket.type),
+            tint = theme.colors.text.secondary,
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.import_date_invalid
@@ -30,6 +31,8 @@ internal fun TicketForm(
     isTimeInvalid: Boolean,
     onTitleChange: (String) -> Unit,
     onTypeChange: (TicketType) -> Unit,
+    details: Map<TicketDetailField, String>,
+    onDetailChange: (TicketDetailField, String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -47,6 +50,14 @@ internal fun TicketForm(
             onSelect = onTypeChange,
             hint = typeHint,
         )
+        // The fields of the type: they come and go as the type is changed
+        type.detailFields.forEach { field ->
+            LabeledField(
+                label = ticketDetailLabel(field),
+                value = details[field].orEmpty(),
+                onValueChange = { onDetailChange(field, it) },
+            )
+        }
         LabeledField(
             label = stringResource(Res.string.import_field_date),
             value = dateText,
@@ -75,6 +86,8 @@ private fun Preview() {
             isTimeInvalid = false,
             onTitleChange = {},
             onTypeChange = {},
+            details = mapOf(TicketDetailField.Duration to "2h 45m"),
+            onDetailChange = { _, _ -> },
             onDateChange = {},
             onTimeChange = {},
             modifier = Modifier.padding(16.dp),

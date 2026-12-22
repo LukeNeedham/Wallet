@@ -1,5 +1,6 @@
 package com.lukeneedham.wallet.ui
 
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakePdfPageRenderer
@@ -124,6 +125,27 @@ class ImportViewModelTest {
         viewModel.onSave()
 
         assertEquals(TicketType.Concert, repository.added.single().type)
+    }
+
+    @Test
+    fun theDetailsOfTheTypeAreReadFromTheTicketAndSaved() = runTest {
+        val viewModel = viewModel("LNER\nTrain to Edinburgh\nPlatform 4\nJourney time 4h 30m\n26 December 2026 09:00")
+        val state = viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        assertEquals(TicketType.Train, state.type)
+        assertEquals("4", state.details[TicketDetailField.Platform])
+        viewModel.onSave()
+        val details = repository.added.single().details
+        assertEquals("LNER", details[TicketDetailField.Operator])
+        assertEquals("4h 30m", details[TicketDetailField.Duration])
+    }
+
+    @Test
+    fun changingTheTypeFillsTheEmptyBoxesOfTheNewTypeAndKeepsWhatWasTyped() = runTest {
+        val viewModel = viewModel("LNER Platform 4 Duration 2h\n26 December 2026")
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        viewModel.onDetailChange(TicketDetailField.Duration, "3h")
+        viewModel.onTypeChange(TicketType.Bus)
+        assertEquals("3h", viewModel.uiState.value.details[TicketDetailField.Duration])
     }
 
     @Test

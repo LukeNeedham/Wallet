@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketInput
 import com.lukeneedham.wallet.domain.TicketType
 import kotlinx.coroutines.CancellationException
@@ -42,6 +43,8 @@ class EditViewModel(
 
     fun onTypeChange(type: TicketType) = edit { it.copy(type = type) }
 
+    fun onDetailChange(field: TicketDetailField, value: String) = edit { it.copy(details = it.details + (field to value)) }
+
     fun onDateChange(dateText: String) = edit { it.copy(dateText = dateText) }
 
     fun onTimeChange(timeText: String) = edit { it.copy(timeText = timeText) }
@@ -58,6 +61,9 @@ class EditViewModel(
                     ticket.copy(
                         title = state.title.trim(),
                         type = state.type,
+                        details = state.type.detailFields
+                            .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
+                            .toMap(),
                         date = date,
                         time = TicketInput.parseTime(state.timeText),
                     ),
@@ -84,6 +90,7 @@ class EditViewModel(
                 phase = EditPhase.Ready,
                 title = ticket.title,
                 type = ticket.type,
+                details = ticket.details,
                 dateText = ticket.date.toString(),
                 timeText = ticket.time?.toString().orEmpty(),
             )

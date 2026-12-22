@@ -72,6 +72,16 @@
     <string name="type_other">Other</string>
 
     <string name="ticket_type_when">%1$s · %2$s</string>
+    <string name="detail_airline">Airline</string>
+    <string name="detail_flight_number">Flight number</string>
+    <string name="detail_operator">Operator</string>
+    <string name="detail_platform">Platform</string>
+    <string name="detail_stop">Bus stop</string>
+    <string name="detail_duration">Duration (2h 30m)</string>
+    <string name="detail_duration_short">Duration</string>
+    <string name="detail_format">%1$s: %2$s</string>
+    <string name="detail_separator">%1$s · %2$s</string>
+
     <string name="edit_action">Edit ticket</string>
     <string name="edit_title">Edit ticket</string>
     <string name="edit_save">Save changes</string>

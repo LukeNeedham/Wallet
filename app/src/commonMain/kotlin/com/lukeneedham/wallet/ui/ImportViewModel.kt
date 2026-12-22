@@ -13,6 +13,8 @@ import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TicketTextExtractor
 import com.lukeneedham.wallet.data.TodayProvider
 import com.lukeneedham.wallet.domain.NewTicket
+import com.lukeneedham.wallet.domain.TicketDetailExtractor
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketInput
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
@@ -57,6 +59,7 @@ class ImportViewModel(
     private var staged: StagedTicket? = null
     private var isSaved = false
     private var hasPickedType = false
+    private var ticketText = ""
 
     init {
         viewModelScope.launch { copyAndRead() }
@@ -67,8 +70,13 @@ class ImportViewModel(
     /** The user picked a type: it is kept, and what is read from the ticket never replaces it. */
     fun onTypeChange(type: TicketType) {
         hasPickedType = true
-        edit { it.copy(type = type, isTypeDetected = false) }
+        // The boxes still empty are filled from the ticket's text for the new type
+        edit { state ->
+            state.copy(type = type, isTypeDetected = false, details = withFound(state.details, type))
+        }
     }
+
+    fun onDetailChange(field: TicketDetailField, value: String) = edit { it.copy(details = it.details + (field to value)) }
 
     fun onDateChange(dateText: String) = edit { it.copy(dateText = dateText) }
 
@@ -90,6 +98,9 @@ class ImportViewModel(
                         type = state.type,
                         date = date,
                         time = parseTime(state.timeText),
+                        details = state.type.detailFields
+                            .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
+                            .toMap(),
                     ),
                 )
                 isSaved = true
@@ -153,6 +164,7 @@ class ImportViewModel(
             Logger.e("Cannot read the text of the ticket", e)
             ""
         }
+        ticketText = text
         val extracted = TicketTextParser.parse(text, todayProvider.today.first())
         val title = extracted.title ?: ticket.suggestedTitle
         val foundNothing = extracted.title == null && extracted.date == null && extracted.time == null && extracted.type == null
@@ -162,11 +174,18 @@ class ImportViewModel(
                 extraction = if (foundNothing) ExtractionStatus.NothingFound else ExtractionStatus.Done,
                 type = if (hasPickedType) state.type else extracted.type ?: state.type,
                 isTypeDetected = !hasPickedType && extracted.type != null,
+                details = withFound(state.details, if (hasPickedType) state.type else extracted.type ?: state.type),
                 title = state.title.ifBlank { title.orEmpty() },
                 dateText = state.dateText.ifBlank { extracted.date?.toString().orEmpty() },
                 timeText = state.timeText.ifBlank { extracted.time?.toString().orEmpty() },
             )
         }
+    }
+
+    /** [details] with the boxes of [type] that are empty filled from the ticket's text, so that what the user typed is kept. */
+    private fun withFound(details: Map<TicketDetailField, String>, type: TicketType): Map<TicketDetailField, String> {
+        val found = TicketDetailExtractor.extract(ticketText, type)
+        return details + found.filter { (field, _) -> details[field].isNullOrBlank() }
     }
 
     private suspend fun drawPages(ticket: StagedTicket) {
