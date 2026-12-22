@@ -30,5 +30,4 @@ internal fun ticketDateText(date: LocalDate): String {
         months[date.month.ordinal],
         date.year,
     )
-    return if (time == null) dateText else stringResource(Res.string.date_time_format, dateText, time.toString())
 }

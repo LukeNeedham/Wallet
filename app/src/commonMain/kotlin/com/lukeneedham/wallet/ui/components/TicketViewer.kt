@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.size.Size
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.generated.resources.Res
