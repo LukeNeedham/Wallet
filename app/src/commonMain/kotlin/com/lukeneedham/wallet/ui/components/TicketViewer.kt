@@ -31,7 +31,7 @@ import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 /** The biggest side, in pixels, an image is loaded at: enough to zoom in to a QR code, without a photo filling the memory. */
-private const val maxImageSidePx = 3000
+private const val maxImageSidePx = 2048
 
 /**
  * A ticket's file, to look at and zoom: the picture of an image ticket, or the pages of a PDF ticket one under the other (swipe
@@ -52,6 +52,8 @@ internal fun TicketViewer(
                 ImageRequest.Builder(context)
                     .data(fileUri)
                     .size(Size(maxImageSidePx, maxImageSidePx))
+                    // A hardware bitmap zoomed far in can turn black when the GPU drops its texture
+                    .allowHardware(false)
                     .build()
             }
             ZoomableBox(modifier = modifier.fillMaxSize()) {

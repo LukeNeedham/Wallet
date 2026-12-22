@@ -1,0 +1,12 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj2676d3wMwijRjjAKo7",
+  "description": "- **App icon**: the placeholder diamond is replaced by a white ticket with a torn-off stub on the app's blue (adaptive icon, also used as the monochrome icon). CI renders `app-icon.png` from it.\n- **Zoom**: a zoomed ticket no longer turns black. Images are no longer decoded as hardware bitmaps and are loaded at 2048 px, and the zoom gesture ignores steps that would give a non-finite scale or offset.\n- **Upcoming list**: the time of a ticket is now on its own line below the date.",
+  "testing": [
+    "Look at the app icon in the launcher: it is a white ticket with a stub on a blue background.",
+    "Open an image ticket, pinch to zoom in far, and keep holding or lift your fingers for a few seconds: the picture stays visible and does not turn black.",
+    "Double tap the image to zoom in, wait a few seconds, then double tap again: it zooms out and stays visible.",
+    "On Upcoming, check that a ticket with a time shows the date on one line and the time on the line below it.",
+    "On Upcoming, check that a ticket with no time shows only the date."
+  ]
+}

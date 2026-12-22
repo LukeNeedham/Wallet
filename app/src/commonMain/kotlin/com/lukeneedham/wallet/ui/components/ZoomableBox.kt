@@ -61,15 +61,18 @@ internal fun ZoomableBox(modifier: Modifier = Modifier, content: @Composable Box
                         val event = awaitPointerEvent()
                         val pressedCount = event.changes.count { it.pressed }
                         // One finger on a picture that is not zoomed belongs to whoever is around it (a pager)
-                        if (pressedCount > 1 || scale > 1f) {
+                        if (pressedCount > 0 && (pressedCount > 1 || scale > 1f)) {
                             val zoomChange = event.calculateZoom()
                             val panChange = event.calculatePan()
                             val fromCenter = event.calculateCentroid(useCurrent = false) - size.center()
                             val newScale = (scale * zoomChange).coerceIn(1f, maxScale)
                             // Keeps the point under the fingers where it is, then follows the fingers
                             val newOffset = fromCenter + panChange - (fromCenter - offset) * (newScale / scale)
-                            scale = newScale
-                            offset = if (newScale == 1f) Offset.Zero else clampOffset(newOffset, newScale, size)
+                            // A non-finite value would make the picture vanish for good, so such a step is skipped
+                            if (newScale.isFinite() && newOffset.x.isFinite() && newOffset.y.isFinite()) {
+                                scale = newScale
+                                offset = if (newScale == 1f) Offset.Zero else clampOffset(newOffset, newScale, size)
+                            }
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                         }
                     } while (event.changes.any { it.pressed })
