@@ -1,7 +1,7 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj26YfWQnVfoB3S1sv94",
-  "description": "- **Duration**: on the form of a bus, train or flight ticket the duration can no longer be edited. It is always the distance between the departure and the arrival (in their time zones), and is shown read-only.\n- **Time zone**: under each place there is now a drop-down of all the time zones. If the zone that was found for a place is wrong (or none was found), pick the right one; the duration is worked out again.\n- **Time fields**: the time and the arrival time open a number keyboard (type `1930` to get `19:30`), with a clock button next to each that opens the standard Material time picker dialog.",
+  "description": "- **Duration**: on the form of a bus, train or flight ticket the duration can no longer be edited. It is always the distance between the departure and the arrival (in their time zones), and is shown read-only.\n- **Time zone**: under each place there is now a time zone box. Tapping it turns it into a search box with the keyboard and lists the matching zones right under it, each with its offset from UTC. If the zone that was found for a place is wrong (or none was found), pick the right one; the duration is worked out again.\n- **Time fields**: the time and the arrival time open a number keyboard (type `1930` to get `19:30`), with a clock button next to each that opens the standard Material time picker dialog.",
   "testing": [
     "Edit a bus, train or flight ticket with an arrival time: the Duration box shows the length of the journey and cannot be edited.",
     "Change the arrival time: the Duration updates by itself.",
