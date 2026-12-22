@@ -25,13 +25,22 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.edit_action
 import com.lukeneedham.wallet.generated.resources.loading
+import com.lukeneedham.wallet.generated.resources.ticket_type_when
 import com.lukeneedham.wallet.generated.resources.ticket_not_found
+import com.lukeneedham.wallet.ui.components.AppIcons
+import com.lukeneedham.wallet.ui.components.IconAction
+import com.lukeneedham.wallet.ui.components.JourneyPlaces
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.PagerDots
 import com.lukeneedham.wallet.ui.components.TicketViewer
+import com.lukeneedham.wallet.ui.components.ticketDetailsText
+import com.lukeneedham.wallet.ui.components.ticketTypeText
 import com.lukeneedham.wallet.ui.components.ticketWhenText
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalDate
@@ -43,6 +52,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun TicketPageContent(
     state: TicketUiState,
     onBack: () -> Unit,
+    onEdit: (ticketId: Long) -> Unit,
+    onOpenMap: (String) -> Unit,
     onPageShown: (Int) -> Unit,
     onRenderPdfRegion: suspend (ticketId: Long, pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
@@ -73,9 +84,23 @@ internal fun TicketPageContent(
             }
             val shown = state.items[pagerState.currentPage.coerceIn(0, state.items.lastIndex)]
 
-            PageTopBar(title = shown.ticket.title, onBack = onBack)
+            PageTopBar(
+                title = shown.ticket.title,
+                onBack = onBack,
+                actions = {
+                    IconAction(
+                        icon = AppIcons.edit,
+                        contentDescription = stringResource(Res.string.edit_action),
+                        onClick = { onEdit(shown.ticket.id) },
+                    )
+                },
+            )
             BasicText(
-                text = ticketWhenText(shown.ticket.date, shown.ticket.time),
+                text = stringResource(
+                    Res.string.ticket_type_when,
+                    ticketTypeText(shown.ticket.type),
+                    ticketWhenText(shown.ticket.date, shown.ticket.time),
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
@@ -86,6 +111,30 @@ internal fun TicketPageContent(
                     lineHeight = 20.sp,
                 ),
             )
+            val detailsText = ticketDetailsText(shown.ticket.type, shown.ticket.details)
+            if (detailsText.isNotEmpty()) {
+                BasicText(
+                    text = detailsText,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
+                    style = TextStyle(
+                        color = theme.colors.text.secondary,
+                        fontFamily = theme.typefaces.body,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    ),
+                )
+            }
+            if (shown.ticket.type.hasJourney) {
+                JourneyPlaces(
+                    journey = shown.ticket.journey,
+                    departureDate = shown.ticket.date,
+                    departureTime = shown.ticket.time,
+                    onOpenMap = onOpenMap,
+                    modifier = Modifier.padding(start = 72.dp, end = 8.dp, bottom = 8.dp),
+                )
+            }
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -131,11 +180,16 @@ private fun Preview() {
             state = TicketUiState(
                 isLoading = false,
                 items = listOf(
-                    TicketPageItem(Ticket(1, "Hamilton", "a", TicketKind.Pdf, LocalDate(2026, 12, 29), LocalTime(19, 30)), ""),
-                    TicketPageItem(Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, LocalDate(2027, 1, 3), null), ""),
+                    TicketPageItem(Ticket(
+                            1, "Hamilton", "a", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30),
+                            details = mapOf(TicketDetailField.Duration to "2h 45m"),
+                        ), ""),
+                    TicketPageItem(Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, TicketType.Train, LocalDate(2027, 1, 3), null), ""),
                 ),
             ),
             onBack = {},
+            onEdit = {},
+            onOpenMap = {},
             onPageShown = {},
             onRenderPdfRegion = { _, _, _, _ -> null },
         )
@@ -149,6 +203,8 @@ private fun PreviewLoading() {
         TicketPageContent(
             state = TicketUiState(),
             onBack = {},
+            onEdit = {},
+            onOpenMap = {},
             onPageShown = {},
             onRenderPdfRegion = { _, _, _, _ -> null },
         )

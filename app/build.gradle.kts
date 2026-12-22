@@ -40,6 +40,10 @@ kotlin {
 
             implementation(libs.kotlinx.serialization.json)
 
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
 
@@ -56,6 +60,8 @@ kotlin {
             implementation(libs.datastore.preferences)
             implementation(libs.media3.exoplayer)
             implementation(libs.mlkit.text.recognition)
+            // The OkHttp engine is Android only, so it is not in commonMain
+            implementation(libs.ktor.client.okhttp)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -111,6 +117,16 @@ dependencies {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// Ktor's OkHttp engine brings OkHttp 5.5, which needs compileSdk 37; the project is on 36 (AGP 8.13.2), so OkHttp stays on 5.4.0
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "com.squareup.okhttp3" && (requested.name == "okhttp" || requested.name == "okhttp-android")) {
+            useVersion(libs.versions.okhttp.get())
+            because("OkHttp 5.5 needs compileSdk 37")
+        }
+    }
 }
 
 compose.resources {

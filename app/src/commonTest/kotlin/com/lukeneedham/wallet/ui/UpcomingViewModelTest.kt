@@ -2,6 +2,7 @@ package com.lukeneedham.wallet.ui
 
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
 import com.lukeneedham.wallet.fakes.FakeTodayProvider
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +31,7 @@ class UpcomingViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun ticket(id: Long, date: LocalDate) = Ticket(id, "Ticket $id", "file$id", TicketKind.Image, date, null)
+    private fun ticket(id: Long, date: LocalDate) = Ticket(id, "Ticket $id", "file$id", TicketKind.Image, TicketType.Other, date, null)
 
     private val repository = FakeTicketRepository(
         listOf(

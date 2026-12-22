@@ -16,6 +16,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class Ticket(val ticketId: Long) : Route
 
+    /** Edits the fields of the saved ticket with [ticketId]. */
+    @Serializable
+    data class Edit(val ticketId: Long) : Route
+
     /** Adds the file at [sourceUri], which another app shared with this one. */
     @Serializable
     data class Import(val sourceUri: String) : Route
@@ -31,4 +35,7 @@ sealed interface Route : NavKey {
 
     @Serializable
     data object Crashes : Route
+
+    @Serializable
+    data object Network : Route
 }

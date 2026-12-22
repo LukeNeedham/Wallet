@@ -56,4 +56,46 @@
     <string name="import_field_time">Time (19:30), leave empty if it has none</string>
     <string name="import_date_invalid">Write the date as year-month-day, like 2026-12-22.</string>
     <string name="import_time_invalid">Write the time as hours:minutes, like 19:30.</string>
+
+    <string name="import_field_type">Type</string>
+    <string name="import_type_detected">Type guessed from the ticket</string>
+
+    <string name="group_travel">Travel</string>
+    <string name="group_show">Show</string>
+    <string name="group_other">Other</string>
+    <string name="type_bus">Bus</string>
+    <string name="type_train">Train</string>
+    <string name="type_flight">Flight</string>
+    <string name="type_concert">Concert</string>
+    <string name="type_theatre">Theatre</string>
+    <string name="type_cinema">Cinema</string>
+    <string name="type_other">Other</string>
+
+    <string name="ticket_type_when">%1$s · %2$s</string>
+    <string name="detail_airline">Airline</string>
+    <string name="detail_flight_number">Flight number</string>
+    <string name="detail_operator">Operator</string>
+    <string name="detail_platform">Platform</string>
+    <string name="detail_duration">Duration (2h 30m)</string>
+    <string name="detail_duration_short">Duration</string>
+    <string name="detail_format">%1$s: %2$s</string>
+    <string name="detail_separator">%1$s · %2$s</string>
+
+    <string name="journey_field_origin">From (station, stop or airport)</string>
+    <string name="journey_field_destination">To (station, stop or airport)</string>
+    <string name="journey_field_arrival_date">Arrival date (2026-12-23)</string>
+    <string name="journey_field_arrival_time">Arrival time (09:10), where it arrives</string>
+    <string name="journey_zone">Time zone: %1$s</string>
+    <string name="journey_departs">Departs %1$s</string>
+    <string name="journey_arrives">Arrives %1$s</string>
+    <string name="map_action">Open in Google Maps</string>
+
+    <string name="edit_action">Edit ticket</string>
+    <string name="edit_title">Edit ticket</string>
+    <string name="edit_reread_action">Read the ticket again</string>
+    <string name="edit_reread_reading">Reading the ticket…</string>
+    <string name="edit_reread_done">Type and details were updated from the ticket. Check them before saving.</string>
+    <string name="edit_reread_nothing">Nothing could be read from the ticket.</string>
+    <string name="edit_save">Save changes</string>
+    <string name="edit_save_failed">The changes could not be saved. Try again.</string>
 </resources>

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -72,6 +73,12 @@ internal fun TicketRow(ticket: Ticket, onClick: () -> Unit, modifier: Modifier =
                 BasicText(text = time.toString(), style = whenStyle)
             }
         }
+        AppIcon(
+            icon = ticketTypeIcon(ticket.type),
+            contentDescription = ticketTypeText(ticket.type),
+            tint = theme.colors.text.secondary,
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }
 
@@ -85,6 +92,7 @@ private fun Preview() {
                 title = "Hamilton, Victoria Palace Theatre",
                 fileName = "a",
                 kind = TicketKind.Pdf,
+                type = TicketType.Theatre,
                 date = LocalDate(2026, 12, 29),
                 time = LocalTime(19, 30),
             ),

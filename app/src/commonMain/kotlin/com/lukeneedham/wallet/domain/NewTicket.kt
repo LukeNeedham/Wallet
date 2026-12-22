@@ -8,6 +8,9 @@ data class NewTicket(
     val title: String,
     val fileName: String,
     val kind: TicketKind,
+    val type: TicketType,
     val date: LocalDate,
     val time: LocalTime?,
+    val details: Map<TicketDetailField, String> = emptyMap(),
+    val journey: Journey = Journey(),
 )

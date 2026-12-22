@@ -3,17 +3,21 @@ package com.lukeneedham.wallet.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lukeneedham.wallet.ui.components.rememberMapOpener
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun TicketPage(ticketId: Long, onBack: () -> Unit) {
+fun TicketPage(ticketId: Long, onBack: () -> Unit, onEdit: (Long) -> Unit) {
     val viewModel = koinViewModel<TicketViewModel>(parameters = { parametersOf(ticketId) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onOpenMap = rememberMapOpener()
     TicketPageContent(
         state = state,
         onBack = onBack,
+        onEdit = onEdit,
+        onOpenMap = onOpenMap,
         onPageShown = viewModel::onPageShown,
         onRenderPdfRegion = viewModel::renderPdfRegion,
     )

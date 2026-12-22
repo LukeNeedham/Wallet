@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.previous_empty
 import com.lukeneedham.wallet.generated.resources.previous_title
@@ -52,8 +53,8 @@ private fun Preview() {
             state = PreviousUiState(
                 isLoading = false,
                 tickets = listOf(
-                    Ticket(1, "Comedy night", "a", TicketKind.Image, LocalDate(2026, 11, 14), LocalTime(20, 0)),
-                    Ticket(2, "Museum entry", "b", TicketKind.Pdf, LocalDate(2026, 10, 2), null),
+                    Ticket(1, "Comedy night", "a", TicketKind.Image, TicketType.Theatre, LocalDate(2026, 11, 14), LocalTime(20, 0)),
+                    Ticket(2, "Museum entry", "b", TicketKind.Pdf, TicketType.Other, LocalDate(2026, 10, 2), null),
                 ),
             ),
             onBack = {},

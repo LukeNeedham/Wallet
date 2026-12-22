@@ -10,7 +10,7 @@ class TicketScheduleTest {
     private val today = LocalDate(2026, 12, 22)
 
     private fun ticket(id: Long, date: LocalDate, time: LocalTime? = null) =
-        Ticket(id, "Ticket $id", "file$id", TicketKind.Pdf, date, time)
+        Ticket(id, "Ticket $id", "file$id", TicketKind.Pdf, TicketType.Other, date, time)
 
     private val tickets = listOf(
         ticket(1, LocalDate(2026, 12, 25)),

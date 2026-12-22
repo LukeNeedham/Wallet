@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -64,8 +65,8 @@ private fun Preview() {
     AppTheme {
         TicketList(
             tickets = listOf(
-                Ticket(1, "Hamilton", "a", TicketKind.Pdf, LocalDate(2026, 12, 29), LocalTime(19, 30)),
-                Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, LocalDate(2027, 1, 3), null),
+                Ticket(1, "Hamilton", "a", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30)),
+                Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, TicketType.Train, LocalDate(2027, 1, 3), null),
             ),
             emptyText = "Nothing here",
             onOpenTicket = {},

@@ -27,11 +27,13 @@ private val backStackConfig = SavedStateConfiguration {
             subclass(Route.Upcoming::class, Route.Upcoming.serializer())
             subclass(Route.Previous::class, Route.Previous.serializer())
             subclass(Route.Ticket::class, Route.Ticket.serializer())
+            subclass(Route.Edit::class, Route.Edit.serializer())
             subclass(Route.Import::class, Route.Import.serializer())
             subclass(Route.Settings::class, Route.Settings.serializer())
             subclass(Route.Debug::class, Route.Debug.serializer())
             subclass(Route.Logs::class, Route.Logs.serializer())
             subclass(Route.Crashes::class, Route.Crashes.serializer())
+            subclass(Route.Network::class, Route.Network.serializer())
         }
     }
 }

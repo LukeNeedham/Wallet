@@ -38,11 +38,16 @@ object TicketTextParser {
 
     fun parse(text: String, today: LocalDate): ExtractedTicket {
         val dates = findDates(text, today)
+        val type = TicketTypeDetector.detect(text)
         val chosenDate = dates.firstOrNull { it.date >= today } ?: dates.firstOrNull()
+        val time = findTime(text, chosenDate?.position)
         return ExtractedTicket(
             title = findTitle(text),
             date = chosenDate?.date,
-            time = findTime(text, chosenDate?.position),
+            time = time,
+            type = type,
+            details = type?.let { TicketDetailExtractor.extract(text, it) }.orEmpty(),
+            journey = type?.let { JourneyExtractor.extract(text, it, time) } ?: ExtractedJourney(),
         )
     }
 

@@ -11,4 +11,7 @@ interface TicketRepository {
 
     /** Saves [ticket] and returns the id it was given. */
     suspend fun add(ticket: NewTicket): Long
+
+    /** Replaces the saved ticket that has the id of [ticket] with it; the ticket's file stays. Emits [observeAll] again. */
+    suspend fun update(ticket: Ticket)
 }
