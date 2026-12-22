@@ -1,12 +1,16 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj2676d3wMwijRjjAKo7",
-  "description": "- **App icon**: the placeholder diamond is replaced by a white ticket with a torn-off stub on the app's blue (adaptive icon, also used as the monochrome icon). CI renders `app-icon.png` from it.\n- **Zoom**: a zoomed ticket no longer turns black. Images are no longer decoded as hardware bitmaps and are loaded at 2048 px, and the zoom gesture ignores steps that would give a non-finite scale or offset.\n- **Upcoming list**: the time of a ticket is now on its own line below the date.",
+  "description": "- **App icon**: the placeholder diamond is replaced by a white ticket with a torn-off stub on the app's blue (adaptive icon, also used as the monochrome icon). CI renders `app-icon.png` from it.\n- **Zoom**: a zoomed ticket no longer turns black. Images are no longer decoded as hardware bitmaps and are loaded at 2048 px, and the zoom gesture ignores steps that would give a non-finite scale or offset.\n- **Upcoming list**: the time of a ticket is now on its own line below the date.\n- **Sharp PDF zoom**: when a PDF page is zoomed in and the zoom has stopped for a moment, the part of the page on screen is drawn again from the PDF at the size it has on screen and shown over the blurry picture, so text and QR codes resharpen. It disappears when the zoom moves again. Images are unchanged.",
   "testing": [
     "Look at the app icon in the launcher: it is a white ticket with a stub on a blue background.",
     "Open an image ticket, pinch to zoom in far, and keep holding or lift your fingers for a few seconds: the picture stays visible and does not turn black.",
     "Double tap the image to zoom in, wait a few seconds, then double tap again: it zooms out and stays visible.",
     "On Upcoming, check that a ticket with a time shows the date on one line and the time on the line below it.",
-    "On Upcoming, check that a ticket with no time shows only the date."
+    "On Upcoming, check that a ticket with no time shows only the date.",
+    "Open a PDF ticket and pinch to zoom in far on a QR code or small text: it looks blurry while you pinch, then becomes sharp a moment after you let go.",
+    "With a PDF zoomed in, drag it around: it blurs while moving and sharpens again when you stop.",
+    "Double tap a PDF to zoom in and wait: it sharpens. Double tap again: it zooms back out and the whole page is shown.",
+    "On the Add ticket page with a PDF, zoom in on it: it sharpens in the same way."
   ]
 }

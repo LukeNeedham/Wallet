@@ -1,5 +1,7 @@
 package com.lukeneedham.wallet.ui
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
@@ -90,6 +92,19 @@ class ImportViewModel(
                 Logger.e("Cannot save the ticket", e)
                 edit { it.copy(isSaving = false, hasSaveFailed = true) }
             }
+        }
+    }
+
+    /** Draws the part [region] of a page of the PDF again, sharp, for a zoom that has settled. Null when it cannot. */
+    suspend fun renderPdfRegion(pageIndex: Int, fullWidthPx: Int, region: Rect): ImageBitmap? {
+        val ticket = staged ?: return null
+        return try {
+            pdfPageRenderer.renderRegion(ticket.fileName, pageIndex, fullWidthPx, region)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Cannot draw the zoomed PDF", e)
+            null
         }
     }
 
