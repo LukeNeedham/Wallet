@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj25TAahJ2A6DQaP4P54",
+  "description": "- **Ticket detail form**: the field labels no longer show examples or hints in brackets. Date, Time, Duration, From, To, Arrival date and Arrival time are now just named.",
+  "testing": [
+    "Open Add ticket with an image or PDF: the Date and Time fields are labelled just \"Date\" and \"Time\", with no example in brackets.",
+    "Edit a bus, train or flight ticket: the From, To, Arrival date and Arrival time fields have no examples or hints in their labels.",
+    "Edit a ticket with a duration: the field is labelled just \"Duration\"."
+  ]
+}
