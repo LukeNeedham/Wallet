@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lukeneedham.wallet.ui.components.rememberMapOpener
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -12,12 +13,18 @@ import org.koin.core.parameter.parametersOf
 fun EditPage(ticketId: Long, onDone: () -> Unit, onBack: () -> Unit) {
     val viewModel = koinViewModel<EditViewModel>(parameters = { parametersOf(ticketId) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onOpenMap = rememberMapOpener()
     LaunchedEffect(viewModel) { viewModel.saved.collect { onDone() } }
     EditPageContent(
         state = state,
         onTitleChange = viewModel::onTitleChange,
         onTypeChange = viewModel::onTypeChange,
         onDetailChange = viewModel::onDetailChange,
+        onOriginChange = viewModel::onOriginChange,
+        onDestinationChange = viewModel::onDestinationChange,
+        onArrivalDateChange = viewModel::onArrivalDateChange,
+        onArrivalTimeChange = viewModel::onArrivalTimeChange,
+        onOpenMap = onOpenMap,
         onDateChange = viewModel::onDateChange,
         onTimeChange = viewModel::onTimeChange,
         onReread = viewModel::onReread,

@@ -1,9 +1,11 @@
 package com.lukeneedham.wallet.data
 
 import com.lukeneedham.common.logger.Logger
+import com.lukeneedham.wallet.domain.Journey
 import com.lukeneedham.wallet.domain.NewTicket
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketPlace
 import com.lukeneedham.wallet.domain.TicketType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,6 +27,14 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = ticket.kind.name,
             type = ticket.type.name,
             details = TicketDetailsCodec.encode(ticket.details),
+            originName = ticket.journey.origin.name,
+            originAddress = ticket.journey.origin.address,
+            originZone = ticket.journey.origin.timeZone,
+            destinationName = ticket.journey.destination.name,
+            destinationAddress = ticket.journey.destination.address,
+            destinationZone = ticket.journey.destination.timeZone,
+            arrivalDate = ticket.journey.arrivalDate?.toString(),
+            arrivalTime = ticket.journey.arrivalTime?.toString(),
             date = ticket.date.toString(),
             time = ticket.time?.toString(),
         ),
@@ -38,6 +48,14 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = ticket.kind.name,
             type = ticket.type.name,
             details = TicketDetailsCodec.encode(ticket.details),
+            originName = ticket.journey.origin.name,
+            originAddress = ticket.journey.origin.address,
+            originZone = ticket.journey.origin.timeZone,
+            destinationName = ticket.journey.destination.name,
+            destinationAddress = ticket.journey.destination.address,
+            destinationZone = ticket.journey.destination.timeZone,
+            arrivalDate = ticket.journey.arrivalDate?.toString(),
+            arrivalTime = ticket.journey.arrivalTime?.toString(),
             date = ticket.date.toString(),
             time = ticket.time?.toString(),
         ),
@@ -52,6 +70,12 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = TicketKind.valueOf(row.kind),
             type = TicketType.valueOf(row.type),
             details = TicketDetailsCodec.decode(row.details),
+            journey = Journey(
+                origin = TicketPlace(row.originName.orEmpty(), row.originAddress.orEmpty(), row.originZone),
+                destination = TicketPlace(row.destinationName.orEmpty(), row.destinationAddress.orEmpty(), row.destinationZone),
+                arrivalDate = row.arrivalDate?.let { LocalDate.parse(it) },
+                arrivalTime = row.arrivalTime?.let { LocalTime.parse(it) },
+            ),
             date = LocalDate.parse(row.date),
             time = row.time?.let { LocalTime.parse(it) },
         )

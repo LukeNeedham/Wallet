@@ -35,6 +35,7 @@ import com.lukeneedham.wallet.generated.resources.ticket_type_when
 import com.lukeneedham.wallet.generated.resources.ticket_not_found
 import com.lukeneedham.wallet.ui.components.AppIcons
 import com.lukeneedham.wallet.ui.components.IconAction
+import com.lukeneedham.wallet.ui.components.JourneyPlaces
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.PagerDots
 import com.lukeneedham.wallet.ui.components.TicketViewer
@@ -52,6 +53,7 @@ internal fun TicketPageContent(
     state: TicketUiState,
     onBack: () -> Unit,
     onEdit: (ticketId: Long) -> Unit,
+    onOpenMap: (String) -> Unit,
     onPageShown: (Int) -> Unit,
     onRenderPdfRegion: suspend (ticketId: Long, pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
@@ -124,6 +126,15 @@ internal fun TicketPageContent(
                     ),
                 )
             }
+            if (shown.ticket.type.hasJourney) {
+                JourneyPlaces(
+                    journey = shown.ticket.journey,
+                    departureDate = shown.ticket.date,
+                    departureTime = shown.ticket.time,
+                    onOpenMap = onOpenMap,
+                    modifier = Modifier.padding(start = 72.dp, end = 8.dp, bottom = 8.dp),
+                )
+            }
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -178,6 +189,7 @@ private fun Preview() {
             ),
             onBack = {},
             onEdit = {},
+            onOpenMap = {},
             onPageShown = {},
             onRenderPdfRegion = { _, _, _, _ -> null },
         )
@@ -192,6 +204,7 @@ private fun PreviewLoading() {
             state = TicketUiState(),
             onBack = {},
             onEdit = {},
+            onOpenMap = {},
             onPageShown = {},
             onRenderPdfRegion = { _, _, _, _ -> null },
         )

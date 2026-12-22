@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,8 @@ internal fun LabeledField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     error: String? = null,
+    hint: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val theme = AppTheme.current
     val shape = RoundedCornerShape(16.dp)
@@ -64,21 +67,36 @@ internal fun LabeledField(
                     shape = shape,
                 )
                 .defaultMinSize(minHeight = 52.dp)
-                .padding(horizontal = 16.dp),
+                .padding(start = 16.dp, end = if (trailing == null) 16.dp else 4.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth().onFocusChanged { isFocused = it.isFocused },
-                textStyle = TextStyle(
-                    color = theme.colors.text.primary,
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.weight(1f).onFocusChanged { isFocused = it.isFocused },
+                    textStyle = TextStyle(
+                        color = theme.colors.text.primary,
+                        fontFamily = theme.typefaces.body,
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                    ),
+                    cursorBrush = SolidColor(theme.colors.text.primary),
+                    singleLine = true,
+                )
+                trailing?.invoke()
+            }
+        }
+        if (hint != null && error == null) {
+            BasicText(
+                text = hint,
+                modifier = Modifier.padding(top = 4.dp),
+                style = TextStyle(
+                    color = theme.colors.text.secondary,
                     fontFamily = theme.typefaces.body,
-                    fontSize = 16.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
                 ),
-                cursorBrush = SolidColor(theme.colors.text.primary),
-                singleLine = true,
             )
         }
         if (error != null) {

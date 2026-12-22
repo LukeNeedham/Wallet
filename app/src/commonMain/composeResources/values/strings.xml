@@ -76,11 +76,19 @@
     <string name="detail_flight_number">Flight number</string>
     <string name="detail_operator">Operator</string>
     <string name="detail_platform">Platform</string>
-    <string name="detail_stop">Bus stop</string>
     <string name="detail_duration">Duration (2h 30m)</string>
     <string name="detail_duration_short">Duration</string>
     <string name="detail_format">%1$s: %2$s</string>
     <string name="detail_separator">%1$s · %2$s</string>
+
+    <string name="journey_field_origin">From (station, stop or airport)</string>
+    <string name="journey_field_destination">To (station, stop or airport)</string>
+    <string name="journey_field_arrival_date">Arrival date (2026-12-23)</string>
+    <string name="journey_field_arrival_time">Arrival time (09:10), where it arrives</string>
+    <string name="journey_zone">Time zone: %1$s</string>
+    <string name="journey_departs">Departs %1$s</string>
+    <string name="journey_arrives">Arrives %1$s</string>
+    <string name="map_action">Open in Google Maps</string>
 
     <string name="edit_action">Edit ticket</string>
     <string name="edit_title">Edit ticket</string>

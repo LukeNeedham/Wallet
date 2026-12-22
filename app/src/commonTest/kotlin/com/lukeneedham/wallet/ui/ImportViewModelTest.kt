@@ -4,6 +4,7 @@ import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakePdfPageRenderer
+import com.lukeneedham.wallet.fakes.FakePlaceLocator
 import com.lukeneedham.wallet.fakes.FakeTicketFiles
 import com.lukeneedham.wallet.fakes.FakeTicketImporter
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -29,6 +31,7 @@ import kotlin.test.assertTrue
 class ImportViewModelTest {
 
     private val repository = FakeTicketRepository()
+    private val locator = FakePlaceLocator()
 
     @BeforeTest
     fun setUp() {
@@ -40,7 +43,11 @@ class ImportViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(text: String, importer: FakeTicketImporter = FakeTicketImporter()) = ImportViewModel(
+    private fun viewModel(
+        text: String,
+        importer: FakeTicketImporter = FakeTicketImporter(),
+        locator: FakePlaceLocator = this.locator,
+    ) = ImportViewModel(
         sourceUri = "content://shared/ticket",
         importer = importer,
         textExtractor = FakeTicketTextExtractor(text),
@@ -48,6 +55,7 @@ class ImportViewModelTest {
         repository = repository,
         todayProvider = FakeTodayProvider(LocalDate(2026, 12, 22)),
         files = FakeTicketFiles(),
+        placeLocator = locator,
     )
 
     @Test
@@ -146,6 +154,69 @@ class ImportViewModelTest {
         viewModel.onDetailChange(TicketDetailField.Duration, "3h")
         viewModel.onTypeChange(TicketType.Bus)
         assertEquals("3h", viewModel.uiState.value.details[TicketDetailField.Duration])
+    }
+
+    @Test
+    fun thePlacesOfAJourneyAreReadAndTheirTimeZonesGiveTheRealLength() = runTest {
+        val locator = FakePlaceLocator(
+            mapOf("Amsterdam Central Station" to "Europe/Amsterdam", "London Victoria Coach Station" to "Europe/London"),
+        )
+        val viewModel = viewModel(
+            "FlixBus\nBoarding pass\n26 December 2026\n22:00 Amsterdam Central Station\n09:10 London Victoria Coach Station",
+            locator = locator,
+        )
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(TicketType.Bus, state.type)
+        assertEquals("Amsterdam Central Station", state.journey.originName)
+        assertEquals("Europe/Amsterdam", state.journey.originZone)
+        assertEquals("Europe/London", state.journey.destinationZone)
+        assertEquals("09:10", state.journey.arrivalTimeText)
+        assertEquals("2026-12-27", state.journey.arrivalDateText)
+        assertEquals("12h 10m", state.details[TicketDetailField.Duration])
+
+        viewModel.onSave()
+        val saved = repository.added.single()
+        assertEquals("London Victoria Coach Station", saved.journey.destination.name)
+        assertEquals("Europe/London", saved.journey.destination.timeZone)
+        assertEquals(LocalDate(2026, 12, 27), saved.journey.arrivalDate)
+    }
+
+    @Test
+    fun aPlaceThatTheUserTypesIsLookedForOnceTheyStop() = runTest {
+        val locator = FakePlaceLocator(mapOf("Leeds" to "Europe/London"))
+        val viewModel = viewModel("Train\nPlatform 4\n26 December 2026", locator = locator)
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+
+        viewModel.onOriginChange("Lee")
+        viewModel.onOriginChange("Leeds")
+        advanceUntilIdle()
+
+        assertEquals(listOf("Leeds"), locator.queries)
+        assertEquals("Europe/London", viewModel.uiState.value.journey.originZone)
+    }
+
+    @Test
+    fun aLengthThatTheUserWroteIsNotReplacedByTheOneWorkedOut() = runTest {
+        val viewModel = viewModel("Train\nPlatform 4\n26 December 2026\n08:00 Leeds\n10:00 York")
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        advanceUntilIdle()
+        assertEquals("2h", viewModel.uiState.value.details[TicketDetailField.Duration])
+
+        viewModel.onDetailChange(TicketDetailField.Duration, "about 2h")
+        viewModel.onArrivalTimeChange("10:30")
+        assertEquals("about 2h", viewModel.uiState.value.details[TicketDetailField.Duration])
+    }
+
+    @Test
+    fun anArrivalThatIsNotATimeCannotBeSaved() = runTest {
+        val viewModel = viewModel("Train\nPlatform 4\n26 December 2026")
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        viewModel.onArrivalTimeChange("late")
+        assertTrue(viewModel.uiState.value.journey.isArrivalTimeInvalid)
+        assertFalse(viewModel.uiState.value.canSave)
     }
 
     @Test

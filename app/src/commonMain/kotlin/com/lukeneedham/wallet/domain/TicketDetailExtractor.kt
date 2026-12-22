@@ -14,8 +14,7 @@ object TicketDetailExtractor {
                 TicketDetailField.FlightNumber -> findFlightNumber(text)
                 TicketDetailField.Operator -> findOperator(text, type)
                 TicketDetailField.Platform -> platform.find(text)?.groupValues?.get(1)
-                TicketDetailField.Stop -> findStop(text)
-                TicketDetailField.Duration -> findDuration(text, type)
+                TicketDetailField.Duration -> findDuration(text)
             }
             if (value != null) found[field] = value
         }
@@ -49,14 +48,10 @@ object TicketDetailExtractor {
     private val genericOperator =
         Regex("""(?i:operated by|operator|carrier|train company|operating company)\s*[:\-]?\s*([^\n,.;]{2,40})""")
 
-    private val stop = Regex("""(?i)\b(?:bus\s+)?(stop|stand|bay)\b\s*(?:name|no\.?|number)?\s*[:\-]?\s*([^\n]{1,40})""")
-
     private val durationLabel =
         Regex("""(?i:duration|journey time|travel time|flight time|running time|run time|runtime)\s*[:\-]?\s*(?i:approx\.?|approximately|about)?\s*([^\n]{1,25})""")
     private val hoursMinutes = Regex("""(?i)(\d{1,2})\s*(?:h|hr|hrs|hour|hours)\b\.?\s*(?:(\d{1,2})\s*(?:m|min|mins|minute|minutes)\b)?""")
     private val minutesOnly = Regex("""(?i)(\d{1,3})\s*(?:min|mins|minutes)\b""")
-    private val clock = Regex("""(?<![\d:.])(\d{1,2}):(\d{2})(?![\d:])""")
-    private const val minutesInDay = 24 * 60
     private val clockDuration = Regex("""(?i)(\d{1,2}):(\d{2})\s*(?:hrs?|h)\b""")
 
     private fun findAirline(text: String): String? {
@@ -79,40 +74,10 @@ object TicketDetailExtractor {
         return genericOperator.find(text)?.groupValues?.get(1)?.trim()?.takeIf { it.any(Char::isLetter) }
     }
 
-    /** The first stop, stand or bay that has a name or a letter after it: `(Bus stop H)` gives `H`. */
-    private fun findStop(text: String): String? {
-        for (match in stop.findAll(text)) {
-            val (keyword, rawValue) = match.destructured
-            // The name ends at a closing bracket or a comma: `(Bus stop H), De Ruijterkade` is the stop `H`
-            val value = rawValue.substringBefore(')').substringBefore(',').trim(' ', '.', ':', ';', '-')
-            if (value.none { it.isLetterOrDigit() }) continue
-            return if (keyword.equals("stop", ignoreCase = true)) value else "${keyword.replaceFirstChar { it.uppercase() }} $value"
-        }
-        return null
-    }
-
-    /** The length written on the ticket, or else worked out from the first two times of a bus or a train ticket. */
-    private fun findDuration(text: String, type: TicketType): String? {
+    /** The length written on the ticket. A journey that has no written length gets it worked out from its two times, by [JourneyCalculator]. */
+    private fun findDuration(text: String): String? {
         durationLabel.find(text)?.let { label -> parseDuration(label.groupValues[1], allowMinutesOnly = true)?.let { return it } }
-        parseDuration(text, allowMinutesOnly = false)?.let { return it }
-        // Not for a flight (its two times are in two time zones) nor a show (the times are the doors and the start)
-        return if (type == TicketType.Bus || type == TicketType.Train) durationBetweenFirstTwoTimes(text) else null
-    }
-
-    /** The time from the first time written on the ticket to the second one, which is on the next day when it is earlier. */
-    private fun durationBetweenFirstTwoTimes(text: String): String? {
-        val minutes = clock.findAll(text)
-            .mapNotNull { match ->
-                val hour = match.groupValues[1].toInt()
-                val minute = match.groupValues[2].toInt()
-                if (hour in 0..23 && minute in 0..59) hour * 60 + minute else null
-            }
-            .take(2)
-            .toList()
-        if (minutes.size < 2 || minutes[0] == minutes[1]) return null
-        val length = (minutes[1] - minutes[0] + minutesInDay) % minutesInDay
-        val (hours, rest) = length / 60 to length % 60
-        return if (rest == 0) "${hours}h" else if (hours == 0) "$rest min" else "${hours}h ${rest}m"
+        return parseDuration(text, allowMinutesOnly = false)
     }
 
     /** `2h 30m`, `2h` or `45 min`; null when [text] holds no length of time. */

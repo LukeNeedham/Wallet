@@ -4,6 +4,7 @@ import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
+import com.lukeneedham.wallet.fakes.FakePlaceLocator
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
 import com.lukeneedham.wallet.fakes.FakeTicketTextExtractor
 import kotlinx.coroutines.Dispatchers
@@ -26,8 +27,9 @@ class EditViewModelTest {
 
     private val ticket = Ticket(7, "Hamilton", "file", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30))
     private val repository = FakeTicketRepository(listOf(ticket))
+    private val locator = FakePlaceLocator()
 
-    private fun viewModel(ticketId: Long, text: String = "") = EditViewModel(ticketId, repository, FakeTicketTextExtractor(text))
+    private fun viewModel(ticketId: Long, text: String = "") = EditViewModel(ticketId, repository, FakeTicketTextExtractor(text), locator)
 
     @BeforeTest
     fun setUp() {
@@ -73,21 +75,24 @@ class EditViewModelTest {
         val viewModel = viewModel(7)
         viewModel.onTypeChange(TicketType.Train)
         viewModel.onDetailChange(TicketDetailField.Platform, " 4 ")
-        viewModel.onDetailChange(TicketDetailField.Stop, "High Street")
+        viewModel.onDetailChange(TicketDetailField.Airline, "Ryanair")
         viewModel.onSave()
         assertEquals(mapOf(TicketDetailField.Platform to "4"), repository.updated.single().details)
     }
 
     @Test
     fun readingTheTicketAgainSetsTheTypeAndTheDetailsAndKeepsTheRest() = runTest {
-        val viewModel = viewModel(7, "FlixBus\nBoarding pass\nBus stop H\n22:00 Amsterdam Coach Station\n09:10 London")
+        val viewModel = viewModel(7, "FlixBus\nBoarding pass\nPlatform H\n22:00 Amsterdam Coach Station\n09:10 London")
         viewModel.onReread()
         val state = viewModel.uiState.value
         assertEquals(RereadStatus.Done, state.reread)
         assertEquals(TicketType.Bus, state.type)
         assertEquals("FlixBus", state.details[TicketDetailField.Operator])
-        assertEquals("H", state.details[TicketDetailField.Stop])
-        assertEquals("11h 10m", state.details[TicketDetailField.Duration])
+        assertEquals("Amsterdam Coach Station", state.journey.originName)
+        assertEquals("London", state.journey.destinationName)
+        assertEquals("09:10", state.journey.arrivalTimeText)
+        // From the ticket's 19:30 on 2026-12-29 to 09:10 the next day, the zones not being known
+        assertEquals("13h 40m", state.details[TicketDetailField.Duration])
         assertEquals("Hamilton", state.title)
         assertEquals("2026-12-29", state.dateText)
     }

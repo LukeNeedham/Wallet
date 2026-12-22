@@ -23,6 +23,14 @@ object TicketDatabaseFactory {
         }
     }
 
+    /** Version 4 adds the journey of a ticket (the two places, their time zones and the arrival): the tickets saved before it have none. */
+    private val addJourney = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            listOf("originName", "originAddress", "originZone", "destinationName", "destinationAddress", "destinationZone", "arrivalDate", "arrivalTime")
+                .forEach { column -> db.execSQL("ALTER TABLE tickets ADD COLUMN $column TEXT") }
+        }
+    }
+
     fun create(context: Context): TicketDatabase =
-        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName).addMigrations(addType, addDetails).build()
+        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName).addMigrations(addType, addDetails, addJourney).build()
 }

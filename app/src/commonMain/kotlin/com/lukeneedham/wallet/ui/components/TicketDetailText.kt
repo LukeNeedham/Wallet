@@ -12,7 +12,6 @@ import com.lukeneedham.wallet.generated.resources.detail_format
 import com.lukeneedham.wallet.generated.resources.detail_operator
 import com.lukeneedham.wallet.generated.resources.detail_platform
 import com.lukeneedham.wallet.generated.resources.detail_separator
-import com.lukeneedham.wallet.generated.resources.detail_stop
 import org.jetbrains.compose.resources.stringResource
 
 /** The label of the box of [field]: `Platform`. */
@@ -23,7 +22,6 @@ internal fun ticketDetailLabel(field: TicketDetailField): String = stringResourc
         TicketDetailField.FlightNumber -> Res.string.detail_flight_number
         TicketDetailField.Operator -> Res.string.detail_operator
         TicketDetailField.Platform -> Res.string.detail_platform
-        TicketDetailField.Stop -> Res.string.detail_stop
         TicketDetailField.Duration -> Res.string.detail_duration
     },
 )

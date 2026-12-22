@@ -40,6 +40,10 @@ kotlin {
 
             implementation(libs.kotlinx.serialization.json)
 
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
 
@@ -56,6 +60,8 @@ kotlin {
             implementation(libs.datastore.preferences)
             implementation(libs.media3.exoplayer)
             implementation(libs.mlkit.text.recognition)
+            // The OkHttp engine is Android only, so it is not in commonMain
+            implementation(libs.ktor.client.okhttp)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

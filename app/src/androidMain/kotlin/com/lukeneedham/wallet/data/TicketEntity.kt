@@ -14,6 +14,15 @@ data class TicketEntity(
     /** The name of a `TicketType`. */
     @ColumnInfo(defaultValue = "Other") val type: String = "Other",
     @ColumnInfo(defaultValue = "{}") val details: String = "{}",
+    /** The journey of a bus, train or flight; null where there is none. The zones are `Europe/Amsterdam`, the arrival is `2026-12-23` and `09:10`. */
+    val originName: String? = null,
+    val originAddress: String? = null,
+    val originZone: String? = null,
+    val destinationName: String? = null,
+    val destinationAddress: String? = null,
+    val destinationZone: String? = null,
+    val arrivalDate: String? = null,
+    val arrivalTime: String? = null,
     val date: String,
     val time: String?,
 )

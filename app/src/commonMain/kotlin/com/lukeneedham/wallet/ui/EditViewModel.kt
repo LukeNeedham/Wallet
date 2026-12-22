@@ -3,9 +3,12 @@ package com.lukeneedham.wallet.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
+import com.lukeneedham.wallet.data.PlaceLocator
 import com.lukeneedham.wallet.data.StagedTicket
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TicketTextExtractor
+import com.lukeneedham.wallet.domain.Journey
+import com.lukeneedham.wallet.domain.JourneyExtractor
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketDetailExtractor
@@ -28,10 +31,13 @@ class EditViewModel(
     private val ticketId: Long,
     private val repository: TicketRepository,
     private val textExtractor: TicketTextExtractor,
+    placeLocator: PlaceLocator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditUiState())
     val uiState: StateFlow<EditUiState> = _uiState.asStateFlow()
+
+    private val zoneLookup = PlaceZoneLookup(viewModelScope, placeLocator)
 
     private val savedEvents = Channel<Unit>(Channel.BUFFERED)
 
@@ -40,15 +46,40 @@ class EditViewModel(
 
     private var original: Ticket? = null
 
+    /** The length was written by the user (or saved): it is not worked out from the two times any more. */
+    private var isDurationEdited = false
+
     init {
         viewModelScope.launch { load() }
     }
 
     fun onTitleChange(title: String) = edit { it.copy(title = title) }
 
-    fun onTypeChange(type: TicketType) = edit { it.copy(type = type) }
+    fun onTypeChange(type: TicketType) {
+        edit { it.copy(type = type) }
+        lookupMissingZones()
+    }
 
-    fun onDetailChange(field: TicketDetailField, value: String) = edit { it.copy(details = it.details + (field to value)) }
+    fun onDetailChange(field: TicketDetailField, value: String) {
+        if (field == TicketDetailField.Duration) isDurationEdited = value.isNotBlank()
+        edit { it.copy(details = it.details + (field to value)) }
+    }
+
+    fun onOriginChange(name: String) {
+        // The address and the zone were of the old name
+        edit { it.copy(journey = it.journey.copy(originName = name, originAddress = "", originZone = null)) }
+        lookup(JourneyEnd.Origin, afterTyping = true)
+    }
+
+    fun onDestinationChange(name: String) {
+        edit { it.copy(journey = it.journey.copy(destinationName = name, destinationAddress = "", destinationZone = null)) }
+        lookup(JourneyEnd.Destination, afterTyping = true)
+    }
+
+    fun onArrivalDateChange(text: String) =
+        edit { it.copy(journey = it.journey.copy(arrivalDateText = text, isArrivalDateEdited = text.isNotBlank())) }
+
+    fun onArrivalTimeChange(text: String) = edit { it.copy(journey = it.journey.copy(arrivalTimeText = text)) }
 
     fun onDateChange(dateText: String) = edit { it.copy(dateText = dateText) }
 
@@ -72,15 +103,23 @@ class EditViewModel(
                 ""
             }
             val detectedType = TicketTypeDetector.detect(text)
+            isDurationEdited = false
             edit { state ->
                 val type = detectedType ?: state.type
                 val found = TicketDetailExtractor.extract(text, type)
+                val foundPlaces = JourneyExtractor.extract(text, type, TicketInput.parseTime(state.timeText)).let { it.origin != null || it.destination != null }
                 state.copy(
                     type = type,
                     details = state.details + found,
-                    reread = if (detectedType == null && found.isEmpty()) RereadStatus.NothingFound else RereadStatus.Done,
+                    journey = JourneyFieldsLogic.withFound(
+                        state.journey,
+                        JourneyExtractor.extract(text, type, TicketInput.parseTime(state.timeText)),
+                        replace = true,
+                    ),
+                    reread = if (detectedType == null && found.isEmpty() && !foundPlaces) RereadStatus.NothingFound else RereadStatus.Done,
                 )
             }
+            lookupMissingZones()
         }
     }
 
@@ -96,6 +135,7 @@ class EditViewModel(
                     ticket.copy(
                         title = state.title.trim(),
                         type = state.type,
+                        journey = if (state.type.hasJourney) JourneyFieldsLogic.toJourney(state.journey) else Journey(),
                         details = state.type.detailFields
                             .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
                             .toMap(),
@@ -126,9 +166,29 @@ class EditViewModel(
                 title = ticket.title,
                 type = ticket.type,
                 details = ticket.details,
+                journey = JourneyFieldsLogic.from(ticket.journey),
                 dateText = ticket.date.toString(),
                 timeText = ticket.time?.toString().orEmpty(),
             )
+        }
+        isDurationEdited = ticket.details[TicketDetailField.Duration] != null
+        lookupMissingZones()
+    }
+
+    private fun lookup(end: JourneyEnd, afterTyping: Boolean) {
+        val state = _uiState.value
+        zoneLookup.start(end, state.journey.place(end), state.type, afterTyping) { zone ->
+            edit { it.copy(journey = it.journey.withZone(end, zone)) }
+        }
+    }
+
+    /** Looks for the time zone of each place of the journey that has a name and no zone yet. */
+    private fun lookupMissingZones() {
+        val state = _uiState.value
+        if (!state.type.hasJourney) return
+        JourneyEnd.entries.forEach { end ->
+            val place = state.journey.place(end)
+            if (!place.isEmpty && place.timeZone == null) lookup(end, afterTyping = false)
         }
     }
 
@@ -137,12 +197,23 @@ class EditViewModel(
         _uiState.update { state ->
             val changed = change(state)
             val date = TicketInput.parseDate(changed.dateText)
-            val isTimeInvalid = changed.timeText.isNotBlank() && TicketInput.parseTime(changed.timeText) == null
+            val time = TicketInput.parseTime(changed.timeText)
+            val isTimeInvalid = changed.timeText.isNotBlank() && time == null
+            val journey = if (changed.type.hasJourney) JourneyFieldsLogic.derive(changed.journey, date, time) else changed.journey
+            val calculated = journey.calculatedDuration
+            val details = if (changed.type.hasJourney && calculated != null && !isDurationEdited) {
+                changed.details + (TicketDetailField.Duration to calculated)
+            } else {
+                changed.details
+            }
+            val isJourneyInvalid = changed.type.hasJourney && (journey.isArrivalDateInvalid || journey.isArrivalTimeInvalid)
             changed.copy(
+                journey = journey,
+                details = details,
                 isDateInvalid = changed.dateText.isNotBlank() && date == null,
                 isTimeInvalid = isTimeInvalid,
                 canSave = changed.phase == EditPhase.Ready && !changed.isSaving &&
-                    changed.title.isNotBlank() && date != null && !isTimeInvalid,
+                    changed.title.isNotBlank() && date != null && !isTimeInvalid && !isJourneyInvalid,
             )
         }
     }

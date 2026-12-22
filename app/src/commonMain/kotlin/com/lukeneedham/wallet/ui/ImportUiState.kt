@@ -18,6 +18,8 @@ data class ImportUiState(
     val type: TicketType = TicketType.Other,
     /** The type was guessed from the ticket and the user has not changed it. */
     val isTypeDetected: Boolean = false,
+    /** The two places of a bus, a train or a flight, and the arrival. */
+    val journey: JourneyFields = JourneyFields(),
     /** What is in the boxes of the extra fields, by field. Only the fields of [type] are shown and saved. */
     val details: Map<TicketDetailField, String> = emptyMap(),
     /** What the user sees in the date box: `2026-12-22`. */

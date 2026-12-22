@@ -13,6 +13,8 @@ data class EditUiState(
     val dateText: String = "",
     /** What the user sees in the time box: `19:30`, or empty when the ticket has no time. */
     val timeText: String = "",
+    /** The two places of a bus, a train or a flight, and the arrival. */
+    val journey: JourneyFields = JourneyFields(),
     val isDateInvalid: Boolean = false,
     val isTimeInvalid: Boolean = false,
     val reread: RereadStatus = RereadStatus.Idle,
