@@ -60,6 +60,7 @@ kotlin {
             implementation(libs.datastore.preferences)
             implementation(libs.media3.exoplayer)
             implementation(libs.mlkit.text.recognition)
+            implementation(libs.mlkit.barcode.scanning)
             // The OkHttp engine is Android only, so it is not in commonMain
             implementation(libs.ktor.client.okhttp)
         }

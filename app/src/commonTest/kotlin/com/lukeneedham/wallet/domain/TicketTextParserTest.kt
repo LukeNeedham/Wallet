@@ -70,4 +70,33 @@ class TicketTextParserTest {
         assertNull(found.date)
         assertNull(found.time)
     }
+
+    private val museumText = """
+        Be part of the inner circle by joining our new membership scheme:
+        Plus exclusive offers at other local attractions, including
+        Williamson Art Gallery, Birkenhead Priory and Royden Cafe
+        TICKETS WIRRAL
+        YOUR E-TICKET
+        You Gotta Get A Gimmick:
+        The Paul O'Grady Story
+        Tuesday 29 December 2026 2:00 PM
+        Williamson Art Gallery
+        Flexible Timed Entry - 2:00 PM
+        Free Admission - 0.00
+    """.trimIndent()
+
+    @Test
+    fun aMuseumTicketTitleIsTheNameAboveTheDateAndNotTheAdvertAtTheTop() {
+        val found = TicketTextParser.parse(museumText, today)
+        assertEquals(TicketType.Museum, found.type)
+        assertEquals("You Gotta Get A Gimmick: The Paul O'Grady Story", found.title)
+        assertEquals(LocalDate(2026, 12, 29), found.date)
+        assertEquals(LocalTime(14, 0), found.time)
+    }
+
+    @Test
+    fun aMuseumTicketWithASingleLineNameAboveTheDateUsesIt() {
+        val found = TicketTextParser.parse("Museum of London\nSpecial exhibition\n29 December 2026 10:00", today)
+        assertEquals("Special exhibition", found.title)
+    }
 }

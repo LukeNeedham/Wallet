@@ -1,11 +1,16 @@
 package com.lukeneedham.wallet.ui
 
+import com.lukeneedham.wallet.domain.PageBox
 import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketCode
+import com.lukeneedham.wallet.domain.TicketCodeKind
+import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakePlaceLocator
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
+import com.lukeneedham.wallet.fakes.FakeTicketCodeScanner
 import com.lukeneedham.wallet.fakes.FakeTicketTextExtractor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,8 +33,9 @@ class EditViewModelTest {
     private val ticket = Ticket(7, "Hamilton", "file", TicketKind.Pdf, TicketType.Theatre, LocalDate(2026, 12, 29), LocalTime(19, 30))
     private val repository = FakeTicketRepository(listOf(ticket))
     private val locator = FakePlaceLocator()
+    private val foundPasses = listOf(TicketPass("Luke Needham", listOf(TicketCode("abc", TicketCodeKind.Qr, 0, PageBox(0.1f, 0.1f, 0.3f, 0.2f)))))
 
-    private fun viewModel(ticketId: Long, text: String = "") = EditViewModel(ticketId, repository, FakeTicketTextExtractor(text), locator)
+    private fun viewModel(ticketId: Long, text: String = "") = EditViewModel(ticketId, repository, FakeTicketTextExtractor(text), locator, FakeTicketCodeScanner(foundPasses))
 
     @BeforeTest
     fun setUp() {
@@ -95,6 +101,24 @@ class EditViewModelTest {
         assertEquals("13h 40m", state.details[TicketDetailField.Duration])
         assertEquals("Hamilton", state.title)
         assertEquals("2026-12-29", state.dateText)
+    }
+
+    @Test
+    fun readingTheTicketAgainFindsItsCodesAndSavingKeepsThem() = runTest {
+        val viewModel = viewModel(7, "Hamilton")
+        viewModel.onReread()
+        viewModel.onSave()
+        assertEquals(foundPasses, repository.updated.single().passes)
+    }
+
+    @Test
+    fun savingWithoutReadingAgainKeepsTheSavedTickets() = runTest {
+        val saved = ticket.copy(passes = foundPasses)
+        val repository = FakeTicketRepository(listOf(saved))
+        val viewModel = EditViewModel(7, repository, FakeTicketTextExtractor(""), locator, FakeTicketCodeScanner())
+        viewModel.onTitleChange("Hamilton 2")
+        viewModel.onSave()
+        assertEquals(foundPasses, repository.updated.single().passes)
     }
 
     @Test

@@ -31,6 +31,13 @@ object TicketDatabaseFactory {
         }
     }
 
+    /** Version 5 adds the tickets of a file (one per person) with their QR codes and barcodes: the tickets saved before it have none. */
+    private val addPasses = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE tickets ADD COLUMN passes TEXT NOT NULL DEFAULT '[]'")
+        }
+    }
+
     fun create(context: Context): TicketDatabase =
-        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName).addMigrations(addType, addDetails, addJourney).build()
+        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName).addMigrations(addType, addDetails, addJourney, addPasses).build()
 }

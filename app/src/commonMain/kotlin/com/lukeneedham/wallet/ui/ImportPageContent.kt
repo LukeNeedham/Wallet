@@ -26,9 +26,11 @@ import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
+import com.lukeneedham.wallet.domain.PassCodes
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.import_analyzing
 import com.lukeneedham.wallet.generated.resources.import_check
+import com.lukeneedham.wallet.generated.resources.import_codes_found
 import com.lukeneedham.wallet.generated.resources.import_failed
 import com.lukeneedham.wallet.generated.resources.import_nothing_found
 import com.lukeneedham.wallet.generated.resources.import_save
@@ -37,6 +39,7 @@ import com.lukeneedham.wallet.generated.resources.import_title
 import com.lukeneedham.wallet.generated.resources.import_type_detected
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.ui.components.TicketForm
+import com.lukeneedham.wallet.ui.components.ticketPassesText
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.FilledButton
 import com.lukeneedham.wallet.ui.components.TicketViewer
@@ -156,6 +159,20 @@ private fun Fields(
                 lineHeight = 20.sp,
             ),
         )
+        val passesText = ticketPassesText(state.passes)
+        if (state.passes.isNotEmpty()) {
+            BasicText(
+                text = listOf(passesText, stringResource(Res.string.import_codes_found, PassCodes.distinct(state.passes).size))
+                    .filter { it.isNotEmpty() }
+                    .joinToString(" · "),
+                style = TextStyle(
+                    color = theme.colors.text.secondary,
+                    fontFamily = theme.typefaces.body,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                ),
+            )
+        }
         TicketForm(
             title = state.title,
             type = state.type,
