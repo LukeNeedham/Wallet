@@ -55,6 +55,7 @@ kotlin {
             implementation(libs.room.ktx)
             implementation(libs.datastore.preferences)
             implementation(libs.media3.exoplayer)
+            implementation(libs.mlkit.text.recognition)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -69,7 +70,8 @@ android {
 
     defaultConfig {
         applicationId = "com.lukeneedham.wallet"
-        minSdk = 23
+        // 26: kotlinx-datetime needs java.time, which is built in from API 26 (below it needs core library desugaring)
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"

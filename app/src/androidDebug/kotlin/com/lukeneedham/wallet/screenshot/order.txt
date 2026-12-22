@@ -1,1 +1,4 @@
+UpcomingPage
+ImportPage
+PreviousPage
 SettingsPage

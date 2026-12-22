@@ -1,0 +1,129 @@
+package com.lukeneedham.wallet.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.loading
+import com.lukeneedham.wallet.generated.resources.ticket_not_found
+import com.lukeneedham.wallet.generated.resources.ticket_when_position
+import com.lukeneedham.wallet.ui.components.PageTopBar
+import com.lukeneedham.wallet.ui.components.TicketViewer
+import com.lukeneedham.wallet.ui.components.ticketWhenText
+import com.lukeneedham.wallet.ui.theme.AppTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
+
+/** All of the page's UI. `internal`: the screenshots of the app use it too. */
+@Composable
+internal fun TicketPageContent(
+    state: TicketUiState,
+    onBack: () -> Unit,
+    onPageShown: (Int) -> Unit,
+) {
+    val theme = AppTheme.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(theme.colors.background)
+            .safeDrawingPadding(),
+    ) {
+        if (state.items.isEmpty()) {
+            PageTopBar(title = "", onBack = onBack)
+            Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                BasicText(
+                    text = stringResource(if (state.isLoading) Res.string.loading else Res.string.ticket_not_found),
+                    style = TextStyle(
+                        color = theme.colors.text.secondary,
+                        fontFamily = theme.typefaces.body,
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                    ),
+                )
+            }
+        } else {
+            val pagerState = rememberPagerState(initialPage = state.initialPage) { state.items.size }
+            LaunchedEffect(pagerState) {
+                snapshotFlow { pagerState.currentPage }.collect { onPageShown(it) }
+            }
+            val shown = state.items[pagerState.currentPage.coerceIn(0, state.items.lastIndex)]
+
+            PageTopBar(title = shown.ticket.title, onBack = onBack)
+            BasicText(
+                text = stringResource(
+                    Res.string.ticket_when_position,
+                    ticketWhenText(shown.ticket.date, shown.ticket.time),
+                    pagerState.currentPage + 1,
+                    state.items.size,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                style = TextStyle(
+                    color = theme.colors.text.secondary,
+                    fontFamily = theme.typefaces.body,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                ),
+            )
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                pageSpacing = 16.dp,
+                key = { state.items[it].ticket.id },
+            ) { index ->
+                val item = state.items[index]
+                TicketViewer(
+                    kind = item.ticket.kind,
+                    fileUri = item.fileUri,
+                    title = item.ticket.title,
+                    pdfPages = if (item.ticket.kind == TicketKind.Pdf) state.pdfPages[item.ticket.id] else null,
+                )
+            }
+        }
+    }
+}
+
+/** For Android Studio while building the page: two tickets, the first one shown. */
+@Preview
+@Composable
+private fun Preview() {
+    AppTheme {
+        TicketPageContent(
+            state = TicketUiState(
+                isLoading = false,
+                items = listOf(
+                    TicketPageItem(Ticket(1, "Hamilton", "a", TicketKind.Pdf, LocalDate(2026, 12, 29), LocalTime(19, 30)), ""),
+                    TicketPageItem(Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, LocalDate(2027, 1, 3), null), ""),
+                ),
+            ),
+            onBack = {},
+            onPageShown = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLoading() {
+    AppTheme { TicketPageContent(state = TicketUiState(), onBack = {}, onPageShown = {}) }
+}

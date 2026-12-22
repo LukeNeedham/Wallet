@@ -6,7 +6,10 @@ internal val DarkColors = AppThemeValues.Colors(
     background = Color(0xFF121214),
     card = Color(0xFF1F1F24),
     border = Color(0xFF8E8E98),
-    text = Color(0xFFE4E1E6),
+    text = AppThemeValues.Colors.Text(
+        primary = Color(0xFFE4E1E6),
+        secondary = Color(0xFFA9A7AF),
+    ),
     accent = AppThemeValues.Colors.Accent(
         background = Color(0xFFBAC3FF),
         text = Color(0xFF1B2278),

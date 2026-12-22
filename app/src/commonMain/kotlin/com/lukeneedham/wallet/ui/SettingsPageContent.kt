@@ -39,7 +39,7 @@ internal fun SettingsPageContent(
         BasicText(
             text = stringResource(Res.string.settings_title),
             style = TextStyle(
-                color = colors.text,
+                color = colors.text.primary,
                 fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,

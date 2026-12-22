@@ -1,0 +1,88 @@
+package com.lukeneedham.wallet.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import com.lukeneedham.wallet.domain.Ticket
+import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.previous_action
+import com.lukeneedham.wallet.generated.resources.settings_action
+import com.lukeneedham.wallet.generated.resources.upcoming_empty
+import com.lukeneedham.wallet.generated.resources.upcoming_title
+import com.lukeneedham.wallet.ui.components.PageTopBar
+import com.lukeneedham.wallet.ui.components.TextAction
+import com.lukeneedham.wallet.ui.components.TicketList
+import com.lukeneedham.wallet.ui.theme.AppTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
+
+/** All of the page's UI. `internal`: the screenshots of the app use it too. */
+@Composable
+internal fun UpcomingPageContent(
+    state: UpcomingUiState,
+    onOpenTicket: (Long) -> Unit,
+    onOpenPrevious: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppTheme.current.colors.background)
+            .safeDrawingPadding(),
+    ) {
+        PageTopBar(
+            title = stringResource(Res.string.upcoming_title),
+            actions = {
+                TextAction(text = stringResource(Res.string.previous_action), onClick = onOpenPrevious)
+                TextAction(text = stringResource(Res.string.settings_action), onClick = onOpenSettings)
+            },
+        )
+        // While loading nothing is drawn, so that the empty text does not flash before the tickets
+        if (!state.isLoading) {
+            TicketList(
+                tickets = state.tickets,
+                emptyText = stringResource(Res.string.upcoming_empty),
+                onOpenTicket = onOpenTicket,
+            )
+        }
+    }
+}
+
+/** For Android Studio while building the page: some tickets. */
+@Preview
+@Composable
+private fun Preview() {
+    AppTheme {
+        UpcomingPageContent(
+            state = UpcomingUiState(
+                isLoading = false,
+                tickets = listOf(
+                    Ticket(1, "Hamilton", "a", TicketKind.Pdf, LocalDate(2026, 12, 29), LocalTime(19, 30)),
+                    Ticket(2, "Train to Edinburgh", "b", TicketKind.Image, LocalDate(2027, 1, 3), null),
+                ),
+            ),
+            onOpenTicket = {},
+            onOpenPrevious = {},
+            onOpenSettings = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewEmpty() {
+    AppTheme {
+        UpcomingPageContent(
+            state = UpcomingUiState(isLoading = false, tickets = emptyList()),
+            onOpenTicket = {},
+            onOpenPrevious = {},
+            onOpenSettings = {},
+        )
+    }
+}

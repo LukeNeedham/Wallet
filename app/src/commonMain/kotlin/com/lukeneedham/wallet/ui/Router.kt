@@ -15,6 +15,21 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
     fun onBack() { backStack.removeLastOrNull() }
 
     when (route) { // exhaustive: no `else`
+        Route.Upcoming -> UpcomingPage(
+            onOpenTicket = { ticketId -> navigateTo(Route.Ticket(ticketId)) },
+            onOpenPrevious = { navigateTo(Route.Previous) },
+            onOpenSettings = { navigateTo(Route.Settings) },
+        )
+
+        Route.Previous -> PreviousPage(
+            onBack = ::onBack,
+            onOpenTicket = { ticketId -> navigateTo(Route.Ticket(ticketId)) },
+        )
+
+        is Route.Ticket -> TicketPage(ticketId = route.ticketId, onBack = ::onBack)
+
+        is Route.Import -> ImportPage(sourceUri = route.sourceUri, onDone = ::onBack)
+
         Route.Settings -> SettingsPage(onOpenDebug = { navigateTo(Route.Debug) })
 
         Route.Debug -> DebugPage(

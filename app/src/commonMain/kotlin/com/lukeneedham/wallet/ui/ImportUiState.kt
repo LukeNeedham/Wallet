@@ -1,0 +1,27 @@
+package com.lukeneedham.wallet.ui
+
+import androidx.compose.ui.graphics.ImageBitmap
+import com.lukeneedham.wallet.domain.TicketKind
+
+data class ImportUiState(
+    val phase: ImportPhase = ImportPhase.Copying,
+    /** What the file is; null until it is copied. */
+    val kind: TicketKind? = null,
+    /** The address of the copy of the file, to show it next to the fields. */
+    val fileUri: String = "",
+    /** The pages of a PDF, drawn as images: null while they are being drawn, empty when they could not be. */
+    val pdfPages: List<ImageBitmap>? = null,
+    val extraction: ExtractionStatus = ExtractionStatus.Reading,
+    val title: String = "",
+    /** What the user sees in the date box: `2026-12-22`. */
+    val dateText: String = "",
+    /** What the user sees in the time box: `19:30`, or empty when the ticket has no time. */
+    val timeText: String = "",
+    /** The date box holds something that is not a date. */
+    val isDateInvalid: Boolean = false,
+    /** The time box holds something that is not a time. */
+    val isTimeInvalid: Boolean = false,
+    val isSaving: Boolean = false,
+    val hasSaveFailed: Boolean = false,
+    val canSave: Boolean = false,
+)
