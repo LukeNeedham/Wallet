@@ -8,4 +8,5 @@ data class ExtractedTicket(
     val title: String?,
     val date: LocalDate?,
     val time: LocalTime?,
+    val type: TicketType? = null,
 )

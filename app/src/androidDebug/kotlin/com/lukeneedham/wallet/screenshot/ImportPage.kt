@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.ui.ExtractionStatus
 import com.lukeneedham.wallet.ui.ImportPageContent
 import com.lukeneedham.wallet.ui.ImportPhase
@@ -36,6 +37,8 @@ private fun ImportPageScreenshot() {
         pdfPages = listOf(page),
         extraction = ExtractionStatus.Done,
         title = "Hamilton, Victoria Palace Theatre",
+        type = TicketType.Theatre,
+        isTypeDetected = true,
         dateText = "2026-12-29",
         timeText = "19:30",
         canSave = true,
@@ -44,6 +47,7 @@ private fun ImportPageScreenshot() {
         ImportPageContent(
             state = state,
             onTitleChange = {},
+            onTypeChange = {},
             onDateChange = {},
             onTimeChange = {},
             onSave = {},

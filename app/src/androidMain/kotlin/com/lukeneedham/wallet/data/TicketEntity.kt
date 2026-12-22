@@ -1,5 +1,6 @@
 package com.lukeneedham.wallet.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -10,6 +11,8 @@ data class TicketEntity(
     val title: String,
     val fileName: String,
     val kind: String,
+    /** The name of a `TicketType`. */
+    @ColumnInfo(defaultValue = "Other") val type: String = "Other",
     val date: String,
     val time: String?,
 )

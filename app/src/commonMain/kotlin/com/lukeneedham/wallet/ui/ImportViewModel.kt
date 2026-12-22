@@ -13,7 +13,9 @@ import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TicketTextExtractor
 import com.lukeneedham.wallet.data.TodayProvider
 import com.lukeneedham.wallet.domain.NewTicket
+import com.lukeneedham.wallet.domain.TicketInput
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.domain.TicketTextParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -29,8 +31,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 
 /**
  * Takes the file that was shared, reads the title, the date and the time from it, and saves the ticket once the user has checked them.
@@ -56,12 +56,19 @@ class ImportViewModel(
 
     private var staged: StagedTicket? = null
     private var isSaved = false
+    private var hasPickedType = false
 
     init {
         viewModelScope.launch { copyAndRead() }
     }
 
     fun onTitleChange(title: String) = edit { it.copy(title = title) }
+
+    /** The user picked a type: it is kept, and what is read from the ticket never replaces it. */
+    fun onTypeChange(type: TicketType) {
+        hasPickedType = true
+        edit { it.copy(type = type, isTypeDetected = false) }
+    }
 
     fun onDateChange(dateText: String) = edit { it.copy(dateText = dateText) }
 
@@ -80,6 +87,7 @@ class ImportViewModel(
                         title = state.title.trim(),
                         fileName = ticket.fileName,
                         kind = ticket.kind,
+                        type = state.type,
                         date = date,
                         time = parseTime(state.timeText),
                     ),
@@ -147,11 +155,13 @@ class ImportViewModel(
         }
         val extracted = TicketTextParser.parse(text, todayProvider.today.first())
         val title = extracted.title ?: ticket.suggestedTitle
-        val foundNothing = extracted.title == null && extracted.date == null && extracted.time == null
+        val foundNothing = extracted.title == null && extracted.date == null && extracted.time == null && extracted.type == null
         // What the user has typed while the ticket was being read is kept: only the boxes still empty are filled
         edit { state ->
             state.copy(
                 extraction = if (foundNothing) ExtractionStatus.NothingFound else ExtractionStatus.Done,
+                type = if (hasPickedType) state.type else extracted.type ?: state.type,
+                isTypeDetected = !hasPickedType && extracted.type != null,
                 title = state.title.ifBlank { title.orEmpty() },
                 dateText = state.dateText.ifBlank { extracted.date?.toString().orEmpty() },
                 timeText = state.timeText.ifBlank { extracted.time?.toString().orEmpty() },
@@ -187,26 +197,12 @@ class ImportViewModel(
         }
     }
 
-    private fun parseDate(text: String): LocalDate? = try {
-        LocalDate.parse(text.trim())
-    } catch (_: IllegalArgumentException) {
-        null
-    }
+    private fun parseDate(text: String) = TicketInput.parseDate(text)
 
-    /** `19:30`, and `9:30` too. */
-    private fun parseTime(text: String): LocalTime? {
-        val trimmed = text.trim()
-        if (trimmed.isEmpty()) return null
-        return try {
-            LocalTime.parse(if (singleDigitHour.matches(trimmed)) "0$trimmed" else trimmed)
-        } catch (_: IllegalArgumentException) {
-            null
-        }
-    }
+    private fun parseTime(text: String) = TicketInput.parseTime(text)
 
     private companion object {
         const val pageWidthPx = 1400
         const val maxPages = 5
-        val singleDigitHour = Regex("""\d:\d{2}""")
     }
 }

@@ -8,12 +8,13 @@ import org.koin.core.parameter.parametersOf
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun TicketPage(ticketId: Long, onBack: () -> Unit) {
+fun TicketPage(ticketId: Long, onBack: () -> Unit, onEdit: (Long) -> Unit) {
     val viewModel = koinViewModel<TicketViewModel>(parameters = { parametersOf(ticketId) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     TicketPageContent(
         state = state,
         onBack = onBack,
+        onEdit = onEdit,
         onPageShown = viewModel::onPageShown,
         onRenderPdfRegion = viewModel::renderPdfRegion,
     )

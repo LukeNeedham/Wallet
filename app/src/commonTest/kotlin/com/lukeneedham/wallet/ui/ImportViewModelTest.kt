@@ -1,6 +1,7 @@
 package com.lukeneedham.wallet.ui
 
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakePdfPageRenderer
 import com.lukeneedham.wallet.fakes.FakeTicketFiles
 import com.lukeneedham.wallet.fakes.FakeTicketImporter
@@ -102,6 +103,34 @@ class ImportViewModelTest {
         assertEquals(TicketKind.Pdf, saved.kind)
         assertEquals(LocalDate(2026, 12, 26), saved.date)
         assertEquals(null as LocalTime?, saved.time)
+    }
+
+    @Test
+    fun theTypeIsGuessedFromTheTicket() = runTest {
+        val state = viewModel("Hamilton\nVictoria Palace Theatre, Stalls\n26 December 2026 19:30")
+            .uiState.first { it.extraction != ExtractionStatus.Reading }
+        assertEquals(TicketType.Theatre, state.type)
+        assertTrue(state.isTypeDetected)
+    }
+
+    @Test
+    fun aTypeThatTheUserPickedIsSavedAndNotReplacedByTheGuess() = runTest {
+        val viewModel = viewModel("Hamilton\nVictoria Palace Theatre\n26 December 2026 19:30")
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+
+        viewModel.onTypeChange(TicketType.Concert)
+        assertEquals(TicketType.Concert, viewModel.uiState.value.type)
+        assertFalse(viewModel.uiState.value.isTypeDetected)
+        viewModel.onSave()
+
+        assertEquals(TicketType.Concert, repository.added.single().type)
+    }
+
+    @Test
+    fun aTicketWithNoGuessIsOfTheTypeOther() = runTest {
+        val state = viewModel("Museum entry\n26 December 2026").uiState.first { it.extraction != ExtractionStatus.Reading }
+        assertEquals(TicketType.Other, state.type)
+        assertFalse(state.isTypeDetected)
     }
 
     @Test

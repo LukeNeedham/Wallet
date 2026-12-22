@@ -2,6 +2,7 @@ package com.lukeneedham.wallet.ui
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 
 data class ImportUiState(
     val phase: ImportPhase = ImportPhase.Copying,
@@ -13,6 +14,9 @@ data class ImportUiState(
     val pdfPages: List<ImageBitmap>? = null,
     val extraction: ExtractionStatus = ExtractionStatus.Reading,
     val title: String = "",
+    val type: TicketType = TicketType.Other,
+    /** The type was guessed from the ticket and the user has not changed it. */
+    val isTypeDetected: Boolean = false,
     /** What the user sees in the date box: `2026-12-22`. */
     val dateText: String = "",
     /** What the user sees in the time box: `19:30`, or empty when the ticket has no time. */

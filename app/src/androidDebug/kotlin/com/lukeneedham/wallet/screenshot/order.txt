@@ -1,4 +1,5 @@
 UpcomingPage
 ImportPage
+EditPage
 PreviousPage
 SettingsPage

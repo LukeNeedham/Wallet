@@ -43,6 +43,7 @@ object TicketTextParser {
             title = findTitle(text),
             date = chosenDate?.date,
             time = findTime(text, chosenDate?.position),
+            type = TicketTypeDetector.detect(text),
         )
     }
 

@@ -1,0 +1,15 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj276cdkoTukbFpBDGGr",
+  "description": "- **Ticket types**: every ticket now has a type, in a group: **Travel** (Bus, Train, Flight), **Show** (Concert, Theatre, Cinema) or **Other** for what none of these fits. Existing tickets become Other (database migration 1 to 2).\n- **Guessed from the ticket**: the text read from the PDF or image is searched for words that belong to each type (boarding pass, platform, stalls, odeon, ...); the type with the most matches is chosen, and none if nothing matches.\n- **Add ticket**: a Type drop-down, grouped by Travel / Show / Other, sits under the title. A type you pick yourself is never replaced by the guess.\n- **Edit**: every ticket has an edit (pencil) button in its toolbar that opens an edit page for the title, type, date and time. The ticket page shows the type before the date, and a ticket that was edited updates in place.",
+  "testing": [
+    "Share a PDF or image of a train ticket to Wallet: on Add ticket the Type box says Travel · Train and the text under it says the type was guessed from the ticket.",
+    "Share a ticket with no recognisable words (for example a museum entry): the Type box says Other · Other.",
+    "Tap the Type box: a menu opens with the headings Travel, Show and Other, and Bus, Train, Flight, Concert, Theatre, Cinema and Other under them. Pick Cinema: the box says Show · Cinema and the guess text disappears.",
+    "Save the ticket and open it from Upcoming: below the title it says the type, then the date and time.",
+    "On the ticket, tap the pencil icon in the top bar: the Edit ticket page opens with the title, type, date and time filled in.",
+    "Change the title, type, date and time and tap Save changes: you are back on the ticket and it shows the new details straight away.",
+    "Go back to Upcoming: the ticket is listed with its new title and date, and in the right place in the order.",
+    "On the Edit ticket page, write the date as 26 Dec: an error shows and Save changes is disabled."
+  ]
+}

@@ -4,6 +4,7 @@ import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.wallet.domain.NewTicket
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
@@ -22,6 +23,19 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             title = ticket.title,
             fileName = ticket.fileName,
             kind = ticket.kind.name,
+            type = ticket.type.name,
+            date = ticket.date.toString(),
+            time = ticket.time?.toString(),
+        ),
+    )
+
+    override suspend fun update(ticket: Ticket) = dao.update(
+        TicketEntity(
+            id = ticket.id,
+            title = ticket.title,
+            fileName = ticket.fileName,
+            kind = ticket.kind.name,
+            type = ticket.type.name,
             date = ticket.date.toString(),
             time = ticket.time?.toString(),
         ),
@@ -34,6 +48,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             title = row.title,
             fileName = row.fileName,
             kind = TicketKind.valueOf(row.kind),
+            type = TicketType.valueOf(row.type),
             date = LocalDate.parse(row.date),
             time = row.time?.let { LocalTime.parse(it) },
         )

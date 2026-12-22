@@ -38,7 +38,20 @@ class TicketViewModel(
     private val drawingJobs = mutableMapOf<Long, Job>()
 
     init {
-        viewModelScope.launch { load() }
+        viewModelScope.launch {
+            load()
+            keepTicketsUpToDate()
+        }
+    }
+
+    /** A ticket that is edited keeps its place in the pager: only its details change. */
+    private suspend fun keepTicketsUpToDate() {
+        repository.observeAll().collect { tickets ->
+            val byId = tickets.associateBy { it.id }
+            _uiState.update { state ->
+                state.copy(items = state.items.map { item -> byId[item.ticket.id]?.let { item.copy(ticket = it) } ?: item })
+            }
+        }
     }
 
     private suspend fun load() {

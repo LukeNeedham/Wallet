@@ -27,7 +27,13 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route, onPickFile: () -> Unit
             onOpenTicket = { ticketId -> navigateTo(Route.Ticket(ticketId)) },
         )
 
-        is Route.Ticket -> TicketPage(ticketId = route.ticketId, onBack = ::onBack)
+        is Route.Ticket -> TicketPage(
+            ticketId = route.ticketId,
+            onBack = ::onBack,
+            onEdit = { ticketId -> navigateTo(Route.Edit(ticketId)) },
+        )
+
+        is Route.Edit -> EditPage(ticketId = route.ticketId, onDone = ::onBack, onBack = ::onBack)
 
         is Route.Import -> ImportPage(sourceUri = route.sourceUri, onDone = ::onBack)
 

@@ -17,7 +17,14 @@ class FakeTicketRepository(initial: List<Ticket> = emptyList()) : TicketReposito
     override suspend fun add(ticket: NewTicket): Long {
         added += ticket
         val id = tickets.value.size + 1L
-        tickets.value = tickets.value + Ticket(id, ticket.title, ticket.fileName, ticket.kind, ticket.date, ticket.time)
+        tickets.value = tickets.value + Ticket(id, ticket.title, ticket.fileName, ticket.kind, ticket.type, ticket.date, ticket.time)
         return id
+    }
+
+    val updated = mutableListOf<Ticket>()
+
+    override suspend fun update(ticket: Ticket) {
+        updated += ticket
+        tickets.value = tickets.value.map { if (it.id == ticket.id) ticket else it }
     }
 }

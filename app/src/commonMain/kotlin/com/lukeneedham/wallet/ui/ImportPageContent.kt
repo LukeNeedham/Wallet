@@ -22,23 +22,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketType
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.import_analyzing
 import com.lukeneedham.wallet.generated.resources.import_check
-import com.lukeneedham.wallet.generated.resources.import_date_invalid
 import com.lukeneedham.wallet.generated.resources.import_failed
-import com.lukeneedham.wallet.generated.resources.import_field_date
-import com.lukeneedham.wallet.generated.resources.import_field_time
-import com.lukeneedham.wallet.generated.resources.import_field_title
 import com.lukeneedham.wallet.generated.resources.import_nothing_found
 import com.lukeneedham.wallet.generated.resources.import_save
 import com.lukeneedham.wallet.generated.resources.import_save_failed
-import com.lukeneedham.wallet.generated.resources.import_time_invalid
 import com.lukeneedham.wallet.generated.resources.import_title
+import com.lukeneedham.wallet.generated.resources.import_type_detected
 import com.lukeneedham.wallet.generated.resources.loading
-import com.lukeneedham.wallet.ui.components.LabeledField
+import com.lukeneedham.wallet.ui.components.TicketForm
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.FilledButton
 import com.lukeneedham.wallet.ui.components.TicketViewer
@@ -54,6 +51,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun ImportPageContent(
     state: ImportUiState,
     onTitleChange: (String) -> Unit,
+    onTypeChange: (TicketType) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
     onSave: () -> Unit,
@@ -92,6 +90,7 @@ internal fun ImportPageContent(
                 Fields(
                     state = state,
                     onTitleChange = onTitleChange,
+                    onTypeChange = onTypeChange,
                     onDateChange = onDateChange,
                     onTimeChange = onTimeChange,
                     modifier = Modifier.weight(1f, fill = false),
@@ -111,6 +110,7 @@ internal fun ImportPageContent(
 private fun Fields(
     state: ImportUiState,
     onTitleChange: (String) -> Unit,
+    onTypeChange: (TicketType) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
     modifier: Modifier,
@@ -137,22 +137,18 @@ private fun Fields(
                 lineHeight = 20.sp,
             ),
         )
-        LabeledField(
-            label = stringResource(Res.string.import_field_title),
-            value = state.title,
-            onValueChange = onTitleChange,
-        )
-        LabeledField(
-            label = stringResource(Res.string.import_field_date),
-            value = state.dateText,
-            onValueChange = onDateChange,
-            error = if (state.isDateInvalid) stringResource(Res.string.import_date_invalid) else null,
-        )
-        LabeledField(
-            label = stringResource(Res.string.import_field_time),
-            value = state.timeText,
-            onValueChange = onTimeChange,
-            error = if (state.isTimeInvalid) stringResource(Res.string.import_time_invalid) else null,
+        TicketForm(
+            title = state.title,
+            type = state.type,
+            dateText = state.dateText,
+            timeText = state.timeText,
+            isDateInvalid = state.isDateInvalid,
+            isTimeInvalid = state.isTimeInvalid,
+            onTitleChange = onTitleChange,
+            onTypeChange = onTypeChange,
+            onDateChange = onDateChange,
+            onTimeChange = onTimeChange,
+            typeHint = if (state.isTypeDetected) stringResource(Res.string.import_type_detected) else null,
         )
         if (state.hasSaveFailed) {
             BasicText(
@@ -197,11 +193,14 @@ private fun Preview() {
                 pdfPages = emptyList(),
                 extraction = ExtractionStatus.Done,
                 title = "Hamilton",
+                type = TicketType.Theatre,
+                isTypeDetected = true,
                 dateText = "2026-12-29",
                 timeText = "19:30",
                 canSave = true,
             ),
             onTitleChange = {},
+            onTypeChange = {},
             onDateChange = {},
             onTimeChange = {},
             onSave = {},
@@ -218,6 +217,7 @@ private fun PreviewFailed() {
         ImportPageContent(
             state = ImportUiState(phase = ImportPhase.Failed),
             onTitleChange = {},
+            onTypeChange = {},
             onDateChange = {},
             onTimeChange = {},
             onSave = {},

@@ -19,6 +19,7 @@ fun ImportPage(sourceUri: String, onDone: () -> Unit) {
     ImportPageContent(
         state = state,
         onTitleChange = viewModel::onTitleChange,
+        onTypeChange = viewModel::onTypeChange,
         onDateChange = viewModel::onDateChange,
         onTimeChange = viewModel::onTimeChange,
         onSave = viewModel::onSave,

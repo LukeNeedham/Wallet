@@ -3,7 +3,7 @@ package com.lukeneedham.wallet.data
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
-@Database(entities = [TicketEntity::class], version = 1)
+@Database(entities = [TicketEntity::class], version = 2)
 abstract class TicketDatabase : RoomDatabase() {
     abstract fun ticketDao(): TicketDao
 }
