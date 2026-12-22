@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.lukeneedham.wallet.domain.JourneyCalculator
 import com.lukeneedham.wallet.domain.MapLink
+import com.lukeneedham.wallet.domain.TicketInput
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
@@ -28,6 +30,8 @@ import com.lukeneedham.wallet.generated.resources.map_action
 import com.lukeneedham.wallet.ui.JourneyEnd
 import com.lukeneedham.wallet.ui.JourneyFields
 import com.lukeneedham.wallet.ui.theme.AppTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -63,7 +67,14 @@ internal fun TicketForm(
 ) {
     // The length is below the times that it comes from
     val fields = type.detailFields.filter { it != TicketDetailField.Duration }
-    val zones = remember { TimeZone.availableZoneIds.sorted() }
+    val zoneIds = remember { TimeZone.availableZoneIds.sorted() }
+    val departureDate = TicketInput.parseDate(dateText)
+    val departureTime = TicketInput.parseTime(timeText)
+    // Each zone is listed with its distance from UTC when the ticket leaves it, or arrives there
+    val originZones = remember(zoneIds, departureDate, departureTime) { zoneOptions(zoneIds, departureDate, departureTime) }
+    val arrivalDate = TicketInput.parseDate(journey.arrivalDateText) ?: departureDate
+    val arrivalTime = TicketInput.parseTime(journey.arrivalTimeText)
+    val destinationZones = remember(zoneIds, arrivalDate, arrivalTime) { zoneOptions(zoneIds, arrivalDate, arrivalTime) }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LabeledField(
             label = stringResource(Res.string.import_field_title),
@@ -91,7 +102,7 @@ internal fun TicketForm(
                 address = journey.originAddress,
                 zone = journey.originZone,
                 zoneLabel = journey.originZoneLabel,
-                zones = zones,
+                zones = originZones,
                 onNameChange = onOriginChange,
                 onZoneChange = { onZoneChange(JourneyEnd.Origin, it) },
                 onOpenMap = onOpenMap,
@@ -116,7 +127,7 @@ internal fun TicketForm(
                 address = journey.destinationAddress,
                 zone = journey.destinationZone,
                 zoneLabel = journey.destinationZoneLabel,
-                zones = zones,
+                zones = destinationZones,
                 onNameChange = onDestinationChange,
                 onZoneChange = { onZoneChange(JourneyEnd.Destination, it) },
                 onOpenMap = onOpenMap,
@@ -157,6 +168,13 @@ internal fun TicketForm(
     }
 }
 
+/** [zoneIds] as options, each with its distance from UTC on [date] at [time] (a day in winter at noon when the ticket has none). */
+private fun zoneOptions(zoneIds: List<String>, date: LocalDate?, time: LocalTime?): List<ZoneOption> {
+    val day = date ?: LocalDate(2026, 1, 1)
+    val moment = time ?: LocalTime(12, 0)
+    return zoneIds.map { ZoneOption(it, JourneyCalculator.zoneLabel(it, day, moment) ?: it) }
+}
+
 /**
  * A box for a place, with a pin at its end that opens the place in Google Maps, and under it the drop-down of the time zone the place
  * is in: the one that was found, or the one the user picks from all the zones when it is wrong.
@@ -168,7 +186,7 @@ private fun PlaceField(
     address: String,
     zone: String?,
     zoneLabel: String?,
-    zones: List<String>,
+    zones: List<ZoneOption>,
     onNameChange: (String) -> Unit,
     onZoneChange: (String) -> Unit,
     onOpenMap: (String) -> Unit,
@@ -192,7 +210,7 @@ private fun PlaceField(
             label = stringResource(Res.string.journey_zone),
             selected = zone,
             selectedText = zoneLabel ?: zone ?: stringResource(Res.string.journey_zone_unknown),
-            zones = zones,
+            options = zones,
             onSelect = onZoneChange,
         )
     }

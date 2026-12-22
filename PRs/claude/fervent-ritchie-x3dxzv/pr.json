@@ -1,12 +1,12 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj26YfWQnVfoB3S1sv94",
-  "description": "- **Duration**: on the form of a bus, train or flight ticket the duration can no longer be edited. It is always the distance between the departure and the arrival (in their time zones), and is shown read-only.\n- **Time zone**: under each place there is now a drop-down of all the time zones. If the zone that was found for a place is wrong (or none was found), pick the right one; the duration is worked out again.\n- **Time fields**: the time and the arrival time open a number keyboard (type `1930` to get `19:30`), with a clock button next to each that opens the Material time picker.",
+  "description": "- **Duration**: on the form of a bus, train or flight ticket the duration can no longer be edited. It is always the distance between the departure and the arrival (in their time zones), and is shown read-only.\n- **Time zone**: under each place there is now a drop-down of all the time zones. If the zone that was found for a place is wrong (or none was found), pick the right one; the duration is worked out again.\n- **Time fields**: the time and the arrival time open a number keyboard (type `1930` to get `19:30`), with a clock button next to each that opens the standard Material time picker dialog.",
   "testing": [
     "Edit a bus, train or flight ticket with an arrival time: the Duration box shows the length of the journey and cannot be edited.",
     "Change the arrival time: the Duration updates by itself.",
-    "Under From and To, open the time zone drop-down: it lists all the time zones, and the one in use is highlighted.",
-    "Pick another time zone for the To place: the box shows it with its offset from UTC, and the Duration changes to match.",
+    "Under From and To, tap the time zone box: it becomes a text box with the keyboard, the page scrolls so that the box and the list under it are both visible, and the list shows every time zone with its offset from UTC (like Europe/London (UTC+00:00)).",
+    "Type london in the time zone box: the list shows only the matching zones. Pick one: the box shows it with its offset from UTC, and the Duration changes to match.",
     "Tap the Time box: a number keyboard appears. Type 1930 and see 19:30.",
     "Tap the clock button next to Time: the Material radial time picker opens; pick a time and press OK, and the box shows it.",
     "Do the same with the Arrival time box.",

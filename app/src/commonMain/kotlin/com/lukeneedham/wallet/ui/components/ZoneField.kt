@@ -1,5 +1,6 @@
 package com.lukeneedham.wallet.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,10 +13,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,53 +26,85 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.lukeneedham.wallet.ui.theme.AppTheme
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+/** A time zone to pick: its id (`Europe/London`) and what is shown for it, with its distance from UTC (`Europe/London (UTC+00:00)`). */
+internal class ZoneOption(val id: String, val label: String)
+
 /**
- * A drop-down to pick a time zone from [zones], with its [label] above it. [selected] is the zone that is in use (null when none was
- * found: [selectedText] then says so); [selectedText] is what the box shows for it, with its distance from UTC.
+ * A time zone to pick from [options], with its [label] above it. It is a box that shows the zone in use ([selectedText]; [selected] is
+ * null when none was found). Tapping it turns it into a text box with the keyboard, and the list of the zones that match what is typed
+ * (the id or the offset: `london`, `+01:00`) opens right under it; the page scrolls to show both.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ZoneField(
     label: String,
     selected: String?,
     selectedText: String,
-    zones: List<String>,
+    options: List<ZoneOption>,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val theme = AppTheme.current
     val shape = RoundedCornerShape(16.dp)
     var isOpen by remember { mutableStateOf(false) }
-    var boxHeightPx by remember { mutableStateOf(0) }
-    Column(modifier = modifier.fillMaxWidth()) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = theme.colors.text.secondary,
-                fontFamily = theme.typefaces.body,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-            ),
-        )
-        Box(modifier = Modifier.padding(top = 4.dp).fillMaxWidth().onSizeChanged { boxHeightPx = it.height }) {
+    var query by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(isOpen) {
+        if (isOpen) {
+            focusRequester.requestFocus()
+            // The keyboard takes room: wait for it, then scroll the page to the box and the list under it
+            delay(300)
+            bringIntoView.bringIntoView()
+        }
+    }
+    Column(modifier = modifier.fillMaxWidth().bringIntoViewRequester(bringIntoView)) {
+        if (isOpen) {
+            LabeledField(
+                label = label,
+                value = query,
+                onValueChange = { query = it },
+                focusRequester = focusRequester,
+                trailing = {
+                    IconAction(icon = AppIcons.arrowDropDown, contentDescription = null, onClick = { isOpen = false })
+                },
+            )
+            ZoneList(
+                selected = selected,
+                options = matching(options, query),
+                onSelect = {
+                    isOpen = false
+                    query = ""
+                    onSelect(it)
+                },
+            )
+        } else {
+            BasicText(
+                text = label,
+                style = TextStyle(
+                    color = theme.colors.text.secondary,
+                    fontFamily = theme.typefaces.body,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                ),
+            )
             Row(
                 modifier = Modifier
+                    .padding(top = 4.dp)
                     .fillMaxWidth()
                     .clip(shape)
                     .background(theme.colors.card)
-                    .border(width = if (isOpen) 2.dp else 1.dp, color = if (isOpen) theme.colors.accent.background else theme.colors.border, shape = shape)
+                    .border(width = 1.dp, color = theme.colors.border, shape = shape)
                     .clickable(role = Role.DropdownList) { isOpen = true }
                     .defaultMinSize(minHeight = 52.dp)
                     .padding(start = 16.dp, end = 12.dp),
@@ -87,62 +122,61 @@ internal fun ZoneField(
                 )
                 AppIcon(icon = AppIcons.arrowDropDown, contentDescription = null, tint = theme.colors.text.secondary)
             }
-            if (isOpen) {
-                Popup(
-                    alignment = Alignment.TopStart,
-                    offset = IntOffset(0, boxHeightPx),
-                    onDismissRequest = { isOpen = false },
-                    properties = PopupProperties(focusable = true),
-                ) {
-                    ZoneMenu(
-                        selected = selected,
-                        zones = zones,
-                        onSelect = {
-                            isOpen = false
-                            onSelect(it)
-                        },
-                    )
-                }
+        }
+    }
+}
+
+/** The zones whose id or label contain every word of [query] (`new york`, `+01`), in any case; all of them for an empty [query]. */
+private fun matching(options: List<ZoneOption>, query: String): List<ZoneOption> {
+    val words = query.lowercase().split(' ').filter { it.isNotBlank() }
+    if (words.isEmpty()) return options
+    return options.filter { option ->
+        val text = option.label.lowercase().replace('_', ' ')
+        words.all { it in text }
+    }
+}
+
+@Composable
+private fun ZoneList(selected: String?, options: List<ZoneOption>, onSelect: (String) -> Unit) {
+    val theme = AppTheme.current
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .fillMaxWidth()
+            .clip(shape)
+            .background(theme.colors.card)
+            .border(width = 1.dp, color = theme.colors.border, shape = shape)
+            .heightIn(max = 240.dp),
+    ) {
+        LazyColumn {
+            items(options, key = { it.id }) { option ->
+                val isSelected = option.id == selected
+                BasicText(
+                    text = option.label,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { onSelect(option.id) }
+                        .defaultMinSize(minHeight = 48.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    style = TextStyle(
+                        color = if (isSelected) theme.colors.accent.background else theme.colors.text.primary,
+                        fontFamily = theme.typefaces.body,
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    ),
+                )
             }
         }
     }
 }
 
-@Composable
-private fun ZoneMenu(selected: String?, zones: List<String>, onSelect: (String) -> Unit) {
-    val theme = AppTheme.current
-    val shape = RoundedCornerShape(16.dp)
-    // The menu opens at the zone that is in use
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (zones.indexOf(selected) - 2).coerceAtLeast(0))
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxWidth(0.9f)
-            .shadow(elevation = 8.dp, shape = shape)
-            .clip(shape)
-            .background(theme.colors.card)
-            .heightIn(max = 360.dp),
-    ) {
-        items(zones) { zone ->
-            val isSelected = zone == selected
-            BasicText(
-                text = zone,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button) { onSelect(zone) }
-                    .defaultMinSize(minHeight = 48.dp)
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                style = TextStyle(
-                    color = if (isSelected) theme.colors.accent.background else theme.colors.text.primary,
-                    fontFamily = theme.typefaces.body,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                ),
-            )
-        }
-    }
-}
+private fun previewOptions() = listOf(
+    ZoneOption("Europe/Amsterdam", "Europe/Amsterdam (UTC+01:00)"),
+    ZoneOption("Europe/London", "Europe/London (UTC+00:00)"),
+    ZoneOption("Europe/Paris", "Europe/Paris (UTC+01:00)"),
+)
 
 @Preview
 @Composable
@@ -152,7 +186,7 @@ private fun Preview() {
             label = "Time zone",
             selected = "Europe/London",
             selectedText = "Europe/London (UTC+00:00)",
-            zones = listOf("Europe/Amsterdam", "Europe/London", "Europe/Paris"),
+            options = previewOptions(),
             onSelect = {},
             modifier = Modifier.padding(16.dp),
         )
@@ -161,6 +195,6 @@ private fun Preview() {
 
 @Preview
 @Composable
-private fun PreviewMenu() {
-    AppTheme { ZoneMenu(selected = "Europe/London", zones = listOf("Europe/Amsterdam", "Europe/London", "Europe/Paris"), onSelect = {}) }
+private fun PreviewList() {
+    AppTheme { ZoneList(selected = "Europe/London", options = previewOptions(), onSelect = {}) }
 }
