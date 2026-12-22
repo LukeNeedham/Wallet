@@ -5,15 +5,18 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlin.math.abs
+import kotlin.time.ExperimentalTime
 
 /**
  * What can be worked out about a journey from its two times and the time zones of its two ends: the day of the arrival, and the real
  * length, which is not the difference of the clocks when the ends are in different zones. A zone that is not known is taken to be the
  * zone of the other end; when neither is known both are taken to be the same.
  */
+@OptIn(ExperimentalTime::class)
 object JourneyCalculator {
 
     private const val maxDays = 3
