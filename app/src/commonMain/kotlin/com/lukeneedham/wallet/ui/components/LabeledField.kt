@@ -34,8 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.ui.theme.AppTheme
 
 /**
- * A text box with its [label] above it, and [error] below it when there is something wrong with the [value]. A [readOnly] box shows
- * a value that the user cannot change; [keyboardType] is the keyboard that comes up. With [selectAllOnFocus] the whole [value] is selected
+ * A text box with its [label] above it, and [error] below it when there is something wrong with the [value]. [keyboardType] is the keyboard that comes up. With [selectAllOnFocus] the whole [value] is selected
  * when the box gets the focus, so that what the user types replaces it.
  */
 @Composable
@@ -46,7 +45,6 @@ internal fun LabeledField(
     modifier: Modifier = Modifier,
     error: String? = null,
     hint: String? = null,
-    readOnly: Boolean = false,
     focusRequester: FocusRequester? = null,
     selectAllOnFocus: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -113,7 +111,6 @@ internal fun LabeledField(
                         textStyle = textStyle,
                         cursorBrush = SolidColor(theme.colors.text.primary),
                         singleLine = true,
-                        readOnly = readOnly,
                         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                     )
                 } else {
@@ -124,7 +121,6 @@ internal fun LabeledField(
                         textStyle = textStyle,
                         cursorBrush = SolidColor(theme.colors.text.primary),
                         singleLine = true,
-                        readOnly = readOnly,
                         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                     )
                 }

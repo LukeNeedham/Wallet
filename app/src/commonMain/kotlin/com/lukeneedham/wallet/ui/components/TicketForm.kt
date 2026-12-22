@@ -24,6 +24,7 @@ import com.lukeneedham.wallet.generated.resources.journey_field_arrival_date
 import com.lukeneedham.wallet.generated.resources.journey_field_arrival_time
 import com.lukeneedham.wallet.generated.resources.journey_field_destination
 import com.lukeneedham.wallet.generated.resources.journey_field_origin
+import com.lukeneedham.wallet.generated.resources.journey_duration_calculated
 import com.lukeneedham.wallet.generated.resources.journey_zone
 import com.lukeneedham.wallet.generated.resources.journey_zone_unknown
 import com.lukeneedham.wallet.generated.resources.map_action
@@ -150,11 +151,10 @@ internal fun TicketForm(
                 // The length of a journey is always the distance between the departure and the arrival: it is shown, never written
                 val duration = journey.calculatedDuration ?: details[TicketDetailField.Duration].orEmpty()
                 if (duration.isNotBlank()) {
-                    LabeledField(
+                    ComputedField(
                         label = ticketDetailLabel(TicketDetailField.Duration),
                         value = duration,
-                        onValueChange = {},
-                        readOnly = true,
+                        explanation = stringResource(Res.string.journey_duration_calculated),
                     )
                 }
             } else {

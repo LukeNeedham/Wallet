@@ -1,14 +1,19 @@
 package com.lukeneedham.wallet.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
-import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,9 +21,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.lukeneedham.wallet.domain.TicketInput
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.time_picker_action
@@ -74,8 +88,9 @@ internal fun formatTimeDigits(text: String): String {
 }
 
 /**
- * The time picker of Material in its dialog, titled with the name of the field being edited. The dialog, the clock and the buttons are
- * Material's own, given the colours of the app (dark or light) and nothing else.
+ * The time picker of Material in a dialog, titled with the name of the field being edited. The frame, the title and the buttons are
+ * drawn in the colours of the app (dark or light) and so are the parts of the clock: a surface of the card colour, a clock face a little
+ * lighter than it (a little darker in the light theme), and text and buttons in the text colour.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,9 +102,10 @@ private fun ClockDialog(
 ) {
     val theme = AppTheme.current
     val state = rememberTimePickerState(initialHour = initial?.hour ?: 12, initialMinute = initial?.minute ?: 0, is24Hour = true)
+    val raised = lerp(theme.colors.card, theme.colors.text.primary, 0.14f)
     val colors = TimePickerDefaults.colors(
         containerColor = theme.colors.card,
-        clockDialColor = theme.colors.background,
+        clockDialColor = raised,
         selectorColor = theme.colors.accent.background,
         clockDialSelectedContentColor = theme.colors.accent.text,
         clockDialUnselectedContentColor = theme.colors.text.primary,
@@ -99,29 +115,61 @@ private fun ClockDialog(
         periodSelectorSelectedContentColor = theme.colors.accent.text,
         periodSelectorUnselectedContentColor = theme.colors.text.primary,
         timeSelectorSelectedContainerColor = theme.colors.accent.background,
-        timeSelectorUnselectedContainerColor = theme.colors.background,
+        timeSelectorUnselectedContainerColor = raised,
         timeSelectorSelectedContentColor = theme.colors.accent.text,
         timeSelectorUnselectedContentColor = theme.colors.text.primary,
     )
-    val buttonColors = ButtonDefaults.textButtonColors(contentColor = theme.colors.accent.background)
-    TimePickerDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = title, color = theme.colors.text.primary) },
-        confirmButton = {
-            TextButton(onClick = { onPicked(state.hour, state.minute) }, colors = buttonColors) {
-                Text(stringResource(Res.string.time_picker_ok))
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(28.dp))
+                .background(theme.colors.card)
+                .padding(24.dp),
+        ) {
+            BasicText(
+                text = title,
+                modifier = Modifier.padding(bottom = 20.dp),
+                style = TextStyle(
+                    color = theme.colors.text.primary,
+                    fontFamily = theme.typefaces.body,
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+            )
+            CompositionLocalProvider(LocalContentColor provides theme.colors.text.primary) {
+                TimePicker(state = state, colors = colors, modifier = Modifier.align(Alignment.CenterHorizontally))
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, colors = buttonColors) { Text(stringResource(Res.string.time_picker_cancel)) }
-        },
-        containerColor = theme.colors.card,
-    ) {
-        // The icon that switches between the clock and the keyboard takes the colour of the content
-        CompositionLocalProvider(LocalContentColor provides theme.colors.text.primary) {
-            TimePicker(state = state, colors = colors)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                DialogAction(text = stringResource(Res.string.time_picker_cancel), onClick = onDismiss)
+                DialogAction(text = stringResource(Res.string.time_picker_ok), onClick = { onPicked(state.hour, state.minute) })
+            }
         }
     }
+}
+
+/** A text button of the dialog, in the colour of the text. */
+@Composable
+private fun DialogAction(text: String, onClick: () -> Unit) {
+    val theme = AppTheme.current
+    BasicText(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        style = TextStyle(
+            color = theme.colors.text.primary,
+            fontFamily = theme.typefaces.body,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.Medium,
+        ),
+    )
 }
 
 @Preview

@@ -86,6 +86,7 @@
     <string name="journey_field_arrival_date">Arrival date</string>
     <string name="journey_field_arrival_time">Arrival time</string>
     <string name="journey_zone">Time zone</string>
+    <string name="journey_duration_calculated">Worked out from the departure and the arrival</string>
     <string name="journey_zone_close">Close the list of time zones</string>
     <string name="journey_zone_unknown">Not found: pick the time zone</string>
     <string name="time_picker_action">Pick the time on a clock</string>
