@@ -23,8 +23,12 @@ object JourneyExtractor {
     private val leadingNoise = Regex("""^[^\p{L}\p{N}(]+""")
     private val routeLine = Regex("""^(\p{Lu}[\p{L} .'’-]{1,38}?)\s+(?:-|–|—|→|>|(?i:to))\s+(\p{Lu}[\p{L} .'’-]{1,38})$""")
     private val airportCode = Regex("""(\p{Lu}[\p{L} .'’-]{2,30}?)\s*\((\p{Lu}{3})\)""")
+    private val onlyClock = Regex("""^\d{1,2}:\d{2}$""")
     private val dayLine = Regex("""^\d{1,2}\s+\p{L}{3,9}\.?(?:\s+\d{4})?$""")
     private val labelledStop = Regex("""(?i)\b(?:bus\s+)?stop\s*[:\-]\s*([^\n,)]{1,40})""")
+
+    /** `Direction London Victoria Coach Station`: where a bus is going, as the bus itself shows it. */
+    private val direction = Regex("""(?i)\bdirection\s*:?\s+(\p{Lu}[^\n,(]{2,50}?)\s*$""", RegexOption.MULTILINE)
 
     private const val maxAddressLookAhead = 3
 
@@ -50,6 +54,12 @@ object JourneyExtractor {
 
         var origin = departureAt?.let { placeAfter(lines, it) }
         var destination = arrivalAt?.let { placeAfter(lines, it) }
+        // Both times can be written one under the other with both places under them: the same place is then found for both
+        if (origin != null && destination != null && sameName(origin.name, destination.name)) destination = null
+        if (type == TicketType.Bus && destination == null) {
+            direction.find(text)?.groupValues?.get(1)?.trim()?.takeIf { letterCount(it) >= 3 && !sameName(it, origin?.name.orEmpty()) }
+                ?.let { destination = TicketPlace(name = it) }
+        }
 
         if (type == TicketType.Flight && (origin == null || destination == null)) {
             val airports = airportCode.findAll(text).map { TicketPlace(name = "${it.groupValues[1].trim()} (${it.groupValues[2]})") }.toList()
@@ -91,7 +101,8 @@ object JourneyExtractor {
         if (letterCount(name) < 3) {
             // The time is alone on its line, with the day under it (`09:10`, `23 Dec`) or not: the place is the next line that is not a day
             var next = nextNonBlank(lines, at.line + 1)
-            while (next != null && dayLine.matches(lines[next])) next = nextNonBlank(lines, next + 1)
+            // The other time can also be under this one (`22:00`, `09:10`, then both places)
+            while (next != null && (dayLine.matches(lines[next]) || onlyClock.matches(lines[next]))) next = nextNonBlank(lines, next + 1)
             nameLine = next ?: return null
             if (clock.containsMatchIn(lines[nameLine])) return null
             name = cleanName(lines[nameLine])
@@ -110,6 +121,9 @@ object JourneyExtractor {
         }
         return TicketPlace(name = name, address = address)
     }
+
+    private fun sameName(a: String, b: String): Boolean =
+        a.filter(Char::isLetterOrDigit).equals(b.filter(Char::isLetterOrDigit), ignoreCase = true)
 
     private fun cleanName(line: String): String = line.replace(platformOrGate, "").replace(leadingNoise, "").trim()
 

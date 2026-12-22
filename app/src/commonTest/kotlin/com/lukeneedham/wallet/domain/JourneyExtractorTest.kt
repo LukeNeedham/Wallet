@@ -37,6 +37,26 @@ class JourneyExtractorTest {
     }
 
     @Test
+    fun twoTimesOneUnderTheOtherWithThePlacesUnderThemStillGiveTwoPlaces() {
+        val text = """
+            Amsterdam - London
+            22:00
+            09:10
+            Amsterdam Central Station Platform H
+            (Bus stop H)
+            De Ruijterkade, 1012 AB Amsterdam
+            Route N824 FlixBus Direction London Victoria Coach Station
+        """.trimIndent()
+        val found = JourneyExtractor.extract(text, TicketType.Bus, LocalTime(22, 0))
+        assertEquals(
+            TicketPlace("Amsterdam Central Station (Bus stop H)", "De Ruijterkade, 1012 AB Amsterdam"),
+            found.origin,
+        )
+        assertEquals("London Victoria Coach Station", found.destination?.name)
+        assertEquals(LocalTime(9, 10), found.arrivalTime)
+    }
+
+    @Test
     fun aPlaceOnTheSameLineAsItsTimeIsFound() {
         val found = JourneyExtractor.extract("08:15 Leeds\n10:40 London Kings Cross", TicketType.Train, LocalTime(8, 15))
         assertEquals("Leeds", found.origin?.name)
