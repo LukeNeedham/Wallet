@@ -11,6 +11,7 @@ fun UpcomingPage(
     onOpenTicket: (Long) -> Unit,
     onOpenPrevious: () -> Unit,
     onOpenSettings: () -> Unit,
+    onAddTicket: () -> Unit,
 ) {
     val viewModel = koinViewModel<UpcomingViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -19,5 +20,6 @@ fun UpcomingPage(
         onOpenTicket = onOpenTicket,
         onOpenPrevious = onOpenPrevious,
         onOpenSettings = onOpenSettings,
+        onAddTicket = onAddTicket,
     )
 }

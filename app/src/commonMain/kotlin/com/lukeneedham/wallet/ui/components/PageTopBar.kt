@@ -2,6 +2,7 @@ package com.lukeneedham.wallet.ui.components
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
@@ -11,15 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.back_action
+import com.lukeneedham.wallet.generated.resources.history_action
+import com.lukeneedham.wallet.generated.resources.settings_action
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
-/** The title of a page, with the way back when [onBack] is given, and [actions] at the end. */
+/**
+ * A top app bar: the way back as an arrow when [onBack] is given, the [title], and [actions] at the end, which are icon buttons
+ * ([IconAction]) and never words.
+ */
 @Composable
 internal fun PageTopBar(
     title: String,
@@ -31,21 +37,24 @@ internal fun PageTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
+            .defaultMinSize(minHeight = 64.dp)
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) TextAction(text = stringResource(Res.string.back_action), onClick = onBack)
+        if (onBack != null) {
+            IconAction(icon = AppIcons.arrowBack, contentDescription = stringResource(Res.string.back_action), onClick = onBack)
+        }
         BasicText(
             text = title,
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = if (onBack == null) 16.dp else 8.dp),
             style = TextStyle(
                 color = theme.colors.text.primary,
                 fontFamily = theme.typefaces.body,
                 fontSize = 22.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight.SemiBold,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.Medium,
             ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -58,6 +67,18 @@ internal fun PageTopBar(
 @Composable
 private fun Preview() {
     AppTheme {
-        PageTopBar(title = "Upcoming", onBack = {}, actions = { TextAction(text = "Settings", onClick = {}) })
+        PageTopBar(
+            title = "Upcoming",
+            actions = {
+                IconAction(icon = AppIcons.history, contentDescription = stringResource(Res.string.history_action), onClick = {})
+                IconAction(icon = AppIcons.settings, contentDescription = stringResource(Res.string.settings_action), onClick = {})
+            },
+        )
     }
+}
+
+@Preview
+@Composable
+private fun PreviewBack() {
+    AppTheme { PageTopBar(title = "Hamilton", onBack = {}) }
 }

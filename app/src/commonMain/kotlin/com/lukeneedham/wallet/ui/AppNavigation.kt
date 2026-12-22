@@ -10,6 +10,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.lukeneedham.common.ui.navBackTransition
+import com.lukeneedham.common.ui.navForwardTransition
+import com.lukeneedham.common.ui.navPredictiveBackTransition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -33,9 +36,12 @@ private val backStackConfig = SavedStateConfiguration {
     }
 }
 
-/** Owns the back stack and the [NavDisplay]. Called only by [Root]. Each address in [sharedUris] opens the page that adds that file. */
+/**
+ * Owns the back stack and the [NavDisplay]. Called only by [Root]. Each address in [sharedUris] opens the page that adds that file,
+ * and [onPickFile] opens the system file picker, whose answer comes back through [sharedUris] too.
+ */
 @Composable
-fun AppNavigation(sharedUris: Flow<String>) {
+fun AppNavigation(sharedUris: Flow<String>, onPickFile: () -> Unit) {
     val backStack = rememberNavBackStack(backStackConfig, Route.Upcoming)
     LaunchedEffect(backStack) {
         sharedUris.collect { uri -> backStack.add(Route.Import(uri)) }
@@ -44,17 +50,21 @@ fun AppNavigation(sharedUris: Flow<String>) {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
+        // The page transitions of the shared library: a slide, never a fade, and never a copy of our own
+        transitionSpec = navForwardTransition(),
+        popTransitionSpec = navBackTransition(),
+        predictivePopTransitionSpec = navPredictiveBackTransition(),
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
-        entryProvider = { key -> routeEntryProvider(backStack, key) },
+        entryProvider = { key -> routeEntryProvider(backStack, key, onPickFile) },
     )
 }
 
-private fun routeEntryProvider(backStack: NavBackStack<NavKey>, key: NavKey): NavEntry<NavKey> {
+private fun routeEntryProvider(backStack: NavBackStack<NavKey>, key: NavKey, onPickFile: () -> Unit): NavEntry<NavKey> {
     val route = key as Route
     return NavEntry(route) {
-        Router(backStack, route)
+        Router(backStack, route, onPickFile)
     }
 }

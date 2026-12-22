@@ -24,6 +24,6 @@ private fun UpcomingPageScreenshot() {
         ),
     )
     AppTheme {
-        UpcomingPageContent(state = state, onOpenTicket = {}, onOpenPrevious = {}, onOpenSettings = {})
+        UpcomingPageContent(state = state, onOpenTicket = {}, onOpenPrevious = {}, onOpenSettings = {}, onAddTicket = {})
     }
 }

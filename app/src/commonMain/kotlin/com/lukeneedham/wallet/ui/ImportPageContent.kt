@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -36,7 +38,7 @@ import com.lukeneedham.wallet.generated.resources.import_title
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.ui.components.LabeledField
 import com.lukeneedham.wallet.ui.components.PageTopBar
-import com.lukeneedham.wallet.ui.components.TextAction
+import com.lukeneedham.wallet.ui.components.FilledButton
 import com.lukeneedham.wallet.ui.components.TicketViewer
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -63,18 +65,19 @@ internal fun ImportPageContent(
             .safeDrawingPadding()
             .imePadding(),
     ) {
-        PageTopBar(
-            title = stringResource(Res.string.import_title),
-            onBack = onBack,
-            actions = {
-                TextAction(text = stringResource(Res.string.import_save), onClick = onSave, isEnabled = state.canSave)
-            },
-        )
+        PageTopBar(title = stringResource(Res.string.import_title), onBack = onBack)
         when (state.phase) {
             ImportPhase.Copying -> Message(text = stringResource(Res.string.loading), modifier = Modifier.weight(1f))
             ImportPhase.Failed -> Message(text = stringResource(Res.string.import_failed), modifier = Modifier.weight(1f))
             ImportPhase.Ready -> {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(theme.colors.card),
+                ) {
                     TicketViewer(
                         kind = state.kind ?: TicketKind.Image,
                         fileUri = state.fileUri,
@@ -88,6 +91,12 @@ internal fun ImportPageContent(
                     onDateChange = onDateChange,
                     onTimeChange = onTimeChange,
                     modifier = Modifier.weight(1f, fill = false),
+                )
+                FilledButton(
+                    text = stringResource(Res.string.import_save),
+                    onClick = onSave,
+                    isEnabled = state.canSave,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
             }
         }

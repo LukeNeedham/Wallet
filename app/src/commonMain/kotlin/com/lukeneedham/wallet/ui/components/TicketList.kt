@@ -47,7 +47,8 @@ internal fun TicketList(
     } else {
         LazyColumn(
             modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            // Room at the end for the floating button to scroll clear of the last ticket
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(items = tickets, key = { it.id }) { ticket ->

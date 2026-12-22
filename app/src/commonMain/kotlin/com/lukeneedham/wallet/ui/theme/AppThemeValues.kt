@@ -28,6 +28,7 @@ data class AppThemeValues(
         val border: Color,
         val text: Text,
         val accent: Accent,
+        val badge: Badge,
         val status: Status,
     ) {
         @Immutable
@@ -43,6 +44,14 @@ data class AppThemeValues(
             /** The brand colour: selected things and the main button. */
             val background: Color,
             /** Text and icons on the [Accent.background]. */
+            val text: Color,
+        )
+
+        @Immutable
+        data class Badge(
+            /** The tinted block that holds the day of a ticket. */
+            val background: Color,
+            /** The month and the day on the [Badge.background]. */
             val text: Color,
         )
 

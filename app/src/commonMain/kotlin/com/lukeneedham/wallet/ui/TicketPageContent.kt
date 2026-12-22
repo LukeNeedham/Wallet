@@ -2,11 +2,14 @@ package com.lukeneedham.wallet.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicText
@@ -24,8 +27,8 @@ import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.generated.resources.ticket_not_found
-import com.lukeneedham.wallet.generated.resources.ticket_when_position
 import com.lukeneedham.wallet.ui.components.PageTopBar
+import com.lukeneedham.wallet.ui.components.PagerDots
 import com.lukeneedham.wallet.ui.components.TicketViewer
 import com.lukeneedham.wallet.ui.components.ticketWhenText
 import com.lukeneedham.wallet.ui.theme.AppTheme
@@ -69,15 +72,10 @@ internal fun TicketPageContent(
 
             PageTopBar(title = shown.ticket.title, onBack = onBack)
             BasicText(
-                text = stringResource(
-                    Res.string.ticket_when_position,
-                    ticketWhenText(shown.ticket.date, shown.ticket.time),
-                    pagerState.currentPage + 1,
-                    state.items.size,
-                ),
+                text = ticketWhenText(shown.ticket.date, shown.ticket.time),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
                 style = TextStyle(
                     color = theme.colors.text.secondary,
                     fontFamily = theme.typefaces.body,
@@ -88,20 +86,37 @@ internal fun TicketPageContent(
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                pageSpacing = 16.dp,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                pageSpacing = 12.dp,
                 key = { state.items[it].ticket.id },
             ) { index ->
                 val item = state.items[index]
-                TicketViewer(
-                    kind = item.ticket.kind,
-                    fileUri = item.fileUri,
-                    title = item.ticket.title,
-                    pdfPages = if (item.ticket.kind == TicketKind.Pdf) state.pdfPages[item.ticket.id] else null,
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(theme.colors.card),
+                ) {
+                    TicketViewer(
+                        kind = item.ticket.kind,
+                        fileUri = item.fileUri,
+                        title = item.ticket.title,
+                        pdfPages = if (item.ticket.kind == TicketKind.Pdf) state.pdfPages[item.ticket.id] else null,
+                    )
+                }
+            }
+            if (state.items.size in 2..maxDots) {
+                PagerDots(
+                    count = state.items.size,
+                    current = pagerState.currentPage,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 16.dp),
                 )
             }
         }
     }
 }
+
+private const val maxDots = 10
 
 /** For Android Studio while building the page: two tickets, the first one shown. */
 @Preview
