@@ -14,7 +14,7 @@ app from your file manager or any other app, and Wallet copies it into its own s
 from it. The ticket is shown next to what was read, so that you can compare the two and correct anything that is wrong before saving.
 
 Each ticket has a type, grouped as Travel (bus, train, flight), Show (concert, theatre, cinema) or Other. Wallet guesses it from the
-ticket, and a drop-down lets you pick another. Every field of a saved ticket can be edited later with the edit button.
+ticket, and a drop-down lets you pick another. Each type also has fields of its own (the airline and flight number of a flight, the platform and operator of a train, the stop of a bus, the length of a show), read from the ticket when it has them. Every field of a saved ticket can be edited later with the edit button.
 
 The tickets to come are listed soonest first, and open full screen: swipe sideways between them, and pinch or double tap to zoom
 in on a QR code. The day after its date a ticket moves to a page of previous tickets. Nothing is ever deleted.
