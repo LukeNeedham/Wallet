@@ -7,7 +7,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * The migrations that open a database of a newer version than the app's, which happens when a build of another branch (with a newer
  * schema) was installed first. The newer schema is not known here, so every migration from one of the next [versionsAhead] versions
  * down to [TicketDatabase.version] rebuilds the tickets table as this build knows it: the columns it does not know are dropped, and
- * their data with them. The tickets, and the files of the tickets, stay.
+ * their data with them. The tickets, and the files of the tickets, stay. Only a debug build registers it ([TicketDatabaseFactory]), and
+ * [TicketDatabaseBackup] has copied the database aside first.
  *
  * **Keep [createTicketsTable] the same as the table of `TicketEntity`** whenever the entity changes: Room checks it after the migration.
  */
@@ -36,6 +37,9 @@ object TicketDowngrade {
         db.execSQL("INSERT INTO $table ($kept) SELECT $kept FROM ${table}_old")
         db.execSQL("DROP TABLE ${table}_old")
     }
+
+    /** The names of the columns of the table, for the test that keeps them the same as the entity's. */
+    internal val columnNames: List<String> get() = columns.map { it.substringBefore(' ') }
 
     private val columns = listOf(
         "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL",
