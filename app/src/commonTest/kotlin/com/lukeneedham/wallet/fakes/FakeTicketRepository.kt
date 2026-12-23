@@ -21,6 +21,10 @@ class FakeTicketRepository(initial: List<Ticket> = emptyList()) : TicketReposito
         return id
     }
 
+    override suspend fun delete(ticketId: Long) {
+        tickets.value = tickets.value.filter { it.id != ticketId }
+    }
+
     val updated = mutableListOf<Ticket>()
 
     override suspend fun update(ticket: Ticket) {

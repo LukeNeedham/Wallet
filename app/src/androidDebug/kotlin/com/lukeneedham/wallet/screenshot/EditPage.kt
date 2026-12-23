@@ -45,6 +45,7 @@ private fun EditPageScreenshot() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},

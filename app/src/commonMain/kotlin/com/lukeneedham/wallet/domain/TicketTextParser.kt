@@ -1,7 +1,9 @@
 package com.lukeneedham.wallet.domain
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
 
 /**
  * Finds the title, the date and the time of an event in the text of a ticket (read from the PDF or the image).
@@ -39,7 +41,8 @@ object TicketTextParser {
     fun parse(text: String, today: LocalDate): ExtractedTicket {
         val dates = findDates(text, today)
         val type = TicketTypeDetector.detect(text)
-        val chosenDate = dates.firstOrNull { it.date >= today } ?: dates.firstOrNull()
+        val upcoming = dates.firstOrNull { it.date >= today }
+        val chosenDate = (if (type?.hasJourney == true) departureBefore(dates, upcoming) else null) ?: upcoming ?: dates.firstOrNull()
         val time = findTime(text, chosenDate?.position)
         return ExtractedTicket(
             title = findTitle(text, chosenDate?.position, type),
@@ -52,6 +55,16 @@ object TicketTextParser {
     }
 
     private class FoundDate(val date: LocalDate, val position: Int)
+
+    /**
+     * A journey that leaves one evening and arrives the next morning writes both days, and once the first day is over only the arrival
+     * is "today or later": the departure is then the day written just before it. Null when the date before [upcoming] is not the day before.
+     */
+    private fun departureBefore(dates: List<FoundDate>, upcoming: FoundDate?): FoundDate? {
+        if (upcoming == null) return null
+        val before = dates.getOrNull(dates.indexOf(upcoming) - 1) ?: return null
+        return before.takeIf { it.date.plus(1, DateTimeUnit.DAY) == upcoming.date }
+    }
 
     private class FoundTime(val time: LocalTime, val position: Int)
 

@@ -17,8 +17,6 @@ object TicketDetailExtractor {
                 TicketDetailField.Duration -> findDuration(text)
                 TicketDetailField.Venue -> findVenueAndAddress(text)?.first
                 TicketDetailField.Address -> findVenueAndAddress(text)?.second
-                // Found from the venue by a map search, never from the text
-                TicketDetailField.TimeZone -> null
             }
             if (value != null) found[field] = value
         }

@@ -52,6 +52,6 @@ object TicketDatabaseFactory {
 
     fun create(context: Context): TicketDatabase =
         Room.databaseBuilder(context, TicketDatabase::class.java, databaseName)
-            .addMigrations(addType, addDetails, addJourney, addPasses, addUid)
+            .addMigrations(addType, addDetails, addJourney, addPasses, addUid, *TicketDowngrade.migrations())
             .build()
 }

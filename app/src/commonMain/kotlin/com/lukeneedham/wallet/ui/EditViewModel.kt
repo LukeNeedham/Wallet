@@ -8,13 +8,11 @@ import com.lukeneedham.wallet.data.StagedTicket
 import com.lukeneedham.wallet.data.TicketCodeScanner
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TicketTextExtractor
-import com.lukeneedham.wallet.domain.Journey
 import com.lukeneedham.wallet.domain.JourneyExtractor
 import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketDetailExtractor
 import com.lukeneedham.wallet.domain.TicketInput
-import com.lukeneedham.wallet.domain.TicketPlace
 import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketTypeDetector
 import com.lukeneedham.wallet.domain.TicketType
@@ -53,9 +51,6 @@ class EditViewModel(
     /** The tickets of the file with their codes: as saved, or as found when the file is read again. */
     private var passes: List<TicketPass> = emptyList()
 
-    /** The length was written by the user (or saved): it is not worked out from the two times any more. */
-    private var isDurationEdited = false
-
     init {
         viewModelScope.launch { load() }
     }
@@ -68,11 +63,12 @@ class EditViewModel(
     }
 
     fun onDetailChange(field: TicketDetailField, value: String) {
-        if (field == TicketDetailField.Duration) isDurationEdited = value.isNotBlank()
-        val isVenueChange = field == TicketDetailField.Venue || field == TicketDetailField.Address
-        // The zone was of the old venue
-        edit { it.copy(details = if (isVenueChange) it.details - TicketDetailField.TimeZone + (field to value) else it.details + (field to value)) }
-        if (isVenueChange) lookupVenueZone(afterTyping = true)
+        edit { it.copy(details = it.details + (field to value)) }
+        // The venue of a ticket that is not a journey says where its time zone is: the zone found for the old venue is no longer right
+        if (!_uiState.value.type.hasJourney && (field == TicketDetailField.Venue || field == TicketDetailField.Address)) {
+            edit { it.copy(journey = it.journey.withZone(JourneyEnd.Origin, null)) }
+            lookup(JourneyEnd.Origin, afterTyping = true)
+        }
     }
 
     fun onOriginChange(name: String) {
@@ -84,6 +80,12 @@ class EditViewModel(
     fun onDestinationChange(name: String) {
         edit { it.copy(journey = it.journey.copy(destinationName = name, destinationAddress = "", destinationZone = null)) }
         lookup(JourneyEnd.Destination, afterTyping = true)
+    }
+
+    /** The user picked the time zone of [end]: it replaces the one that was found, and a search that is still running is dropped. */
+    fun onZoneChange(end: JourneyEnd, zone: String) {
+        zoneLookup.cancel(end)
+        edit { it.copy(journey = it.journey.withZone(end, zone)) }
     }
 
     fun onArrivalDateChange(text: String) =
@@ -122,7 +124,6 @@ class EditViewModel(
                 Logger.e("Cannot read the codes of ticket $ticketId again", e)
             }
             val detectedType = TicketTypeDetector.detect(text)
-            isDurationEdited = false
             edit { state ->
                 val type = detectedType ?: state.type
                 val found = TicketDetailExtractor.extract(text, type)
@@ -154,8 +155,8 @@ class EditViewModel(
                     ticket.copy(
                         title = state.title.trim(),
                         type = state.type,
-                        journey = if (state.type.hasJourney) JourneyFieldsLogic.toJourney(state.journey) else Journey(),
-                        details = state.type.storedDetailFields
+                        journey = if (state.type.hasJourney) JourneyFieldsLogic.toJourney(state.journey) else JourneyFieldsLogic.toZoneOnly(state.journey),
+                        details = state.type.detailFields
                             .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
                             .toMap(),
                         passes = passes,
@@ -192,36 +193,21 @@ class EditViewModel(
                 timeText = ticket.time?.toString().orEmpty(),
             )
         }
-        isDurationEdited = ticket.details[TicketDetailField.Duration] != null
         lookupMissingZones()
     }
 
     private fun lookup(end: JourneyEnd, afterTyping: Boolean) {
         val state = _uiState.value
-        zoneLookup.start(end, state.journey.place(end), state.type, afterTyping) { zone ->
+        zoneLookup.start(end, JourneyFieldsLogic.placeOf(state.type, state.details, state.journey, end), state.type, afterTyping) { zone ->
             edit { it.copy(journey = it.journey.withZone(end, zone)) }
-        }
-    }
-
-    /** Looks for the time zone of the venue, from its address and its name; none is kept when it is not found. */
-    private fun lookupVenueZone(afterTyping: Boolean) {
-        val state = _uiState.value
-        val place = TicketPlace(
-            name = state.details[TicketDetailField.Venue].orEmpty(),
-            address = state.details[TicketDetailField.Address].orEmpty(),
-        )
-        zoneLookup.start(VenueSearch, place, state.type, afterTyping) { zone ->
-            edit { it.copy(details = if (zone == null) it.details - TicketDetailField.TimeZone else it.details + (TicketDetailField.TimeZone to zone)) }
         }
     }
 
     /** Looks for the time zone of each place of the journey that has a name and no zone yet. */
     private fun lookupMissingZones() {
         val state = _uiState.value
-        if (state.type.hasVenue && state.details[TicketDetailField.TimeZone] == null) lookupVenueZone(afterTyping = false)
-        if (!state.type.hasJourney) return
-        JourneyEnd.entries.forEach { end ->
-            val place = state.journey.place(end)
+        JourneyFieldsLogic.endsOf(state.type).forEach { end ->
+            val place = JourneyFieldsLogic.placeOf(state.type, state.details, state.journey, end)
             if (!place.isEmpty && place.timeZone == null) lookup(end, afterTyping = false)
         }
     }
@@ -235,7 +221,7 @@ class EditViewModel(
             val isTimeInvalid = changed.timeText.isNotBlank() && time == null
             val journey = if (changed.type.hasJourney) JourneyFieldsLogic.derive(changed.journey, date, time) else changed.journey
             val calculated = journey.calculatedDuration
-            val details = if (changed.type.hasJourney && calculated != null && !isDurationEdited) {
+            val details = if (changed.type.hasJourney && calculated != null) {
                 changed.details + (TicketDetailField.Duration to calculated)
             } else {
                 changed.details
@@ -251,7 +237,4 @@ class EditViewModel(
             )
         }
     }
-
-    /** The name of the search for the zone of the venue. */
-    private data object VenueSearch
 }

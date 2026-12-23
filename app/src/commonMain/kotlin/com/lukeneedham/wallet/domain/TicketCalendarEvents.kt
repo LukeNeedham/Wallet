@@ -11,7 +11,7 @@ import kotlin.time.ExperimentalTime
 
 /**
  * Turns a ticket into the event to add to the calendar. It starts at the ticket's date and time in the time zone of the place the ticket is
- * at (the start of a journey, or the venue; the zone of the phone when the ticket has no place or its zone is not known), and ends at the arrival of a journey, or an hour later. A
+ * at (the start of a journey, or the venue; the zone of the phone when the ticket has none), and ends at the arrival of a journey, or an hour later. A
  * ticket with no time is an all-day event.
  */
 @OptIn(ExperimentalTime::class)
@@ -36,7 +36,7 @@ object TicketCalendarEvents {
                 description = description,
             )
         }
-        val originZone = placeZone(ticket) ?: deviceZone
+        val originZone = zoneOrNull(ticket.journey.origin.timeZone) ?: deviceZone
         val start = LocalDateTime(ticket.date, time).toInstant(originZone).toEpochMilliseconds()
         return CalendarEvent(
             title = ticket.title,
@@ -77,11 +77,7 @@ object TicketCalendarEvents {
     }.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
 
     /** The zone of where the ticket starts: the origin of a journey, or the venue; null when the ticket has none or it is not known. */
-    private fun placeZone(ticket: Ticket): TimeZone? = when {
-        ticket.type.hasJourney -> zoneOrNull(ticket.journey.origin.timeZone)
-        ticket.type.hasVenue -> zoneOrNull(ticket.details[TicketDetailField.TimeZone])
-        else -> null
-    }
+    private fun placeZone(ticket: Ticket): TimeZone? = zoneOrNull(ticket.journey.origin.timeZone)
 
     private fun zoneOrNull(id: String?): TimeZone? {
         if (id.isNullOrBlank()) return null

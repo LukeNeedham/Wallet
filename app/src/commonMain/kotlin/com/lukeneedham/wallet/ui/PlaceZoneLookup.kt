@@ -37,6 +37,11 @@ class PlaceZoneLookup(
         }
     }
 
+    /** Drops the search for [end] that is running, if there is one. */
+    fun cancel(end: JourneyEnd) {
+        jobs.remove(end)?.cancel()
+    }
+
     private companion object {
         const val typingPauseMillis = 700L
     }

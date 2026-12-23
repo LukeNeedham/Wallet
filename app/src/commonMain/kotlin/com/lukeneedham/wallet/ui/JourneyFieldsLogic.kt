@@ -3,8 +3,10 @@ package com.lukeneedham.wallet.ui
 import com.lukeneedham.wallet.domain.ExtractedJourney
 import com.lukeneedham.wallet.domain.Journey
 import com.lukeneedham.wallet.domain.JourneyCalculator
+import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketInput
 import com.lukeneedham.wallet.domain.TicketPlace
+import com.lukeneedham.wallet.domain.TicketType
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -45,6 +47,25 @@ object JourneyFieldsLogic {
             },
         )
     }
+
+    /**
+     * The place whose time zone is looked up for [end]. A journey has its two places. Any other ticket has one zone, the one its date and
+     * time are in: it is kept as the zone of the origin, and looked up from the venue and its address.
+     */
+    fun placeOf(type: TicketType, details: Map<TicketDetailField, String>, fields: JourneyFields, end: JourneyEnd): TicketPlace = when {
+        type.hasJourney -> fields.place(end)
+        else -> TicketPlace(
+            name = details[TicketDetailField.Venue].orEmpty(),
+            address = details[TicketDetailField.Address].orEmpty(),
+            timeZone = fields.originZone,
+        )
+    }
+
+    /** The ends whose zones the form of [type] has. */
+    fun endsOf(type: TicketType): List<JourneyEnd> = if (type.hasJourney) JourneyEnd.entries else listOf(JourneyEnd.Origin)
+
+    /** What is saved of a ticket that is not a journey: only the time zone of its date and time. */
+    fun toZoneOnly(fields: JourneyFields): Journey = Journey(origin = TicketPlace(timeZone = fields.originZone))
 
     fun from(journey: Journey): JourneyFields = JourneyFields(
         originName = journey.origin.name,

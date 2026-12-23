@@ -32,6 +32,15 @@ class TicketCalendarEventsTest {
     }
 
     @Test
+    fun aShowThatHasATimeZoneStartsInIt() {
+        val journey = Journey(origin = TicketPlace(timeZone = "Europe/London"))
+        val event = TicketCalendarEvents.of(ticket(TicketType.Theatre, LocalTime(19, 30), journey = journey), "text", amsterdam)
+        // 19:30 in London in December is 19:30 UTC
+        assertEquals("Europe/London", event.timeZone)
+        assertEquals(1_797_967_800_000L, event.startMillis)
+    }
+
+    @Test
     fun aTicketWithNoTimeIsAnAllDayEventInUtc() {
         val event = TicketCalendarEvents.of(ticket(TicketType.Other, null), "text", amsterdam)
         assertTrue(event.isAllDay)
@@ -82,11 +91,8 @@ class TicketCalendarEventsTest {
 
     @Test
     fun aVenueTicketStartsInTheZoneOfItsVenueNotOfThePhone() {
-        val details = mapOf(
-            TicketDetailField.Venue to "O2 Arena",
-            TicketDetailField.TimeZone to "Europe/London",
-        )
-        val event = TicketCalendarEvents.of(ticket(TicketType.Concert, LocalTime(19, 30), details), "text", amsterdam)
+        val journey = Journey(origin = TicketPlace(timeZone = "Europe/London"))
+        val event = TicketCalendarEvents.of(ticket(TicketType.Concert, LocalTime(19, 30), journey = journey), "text", amsterdam)
         assertEquals("Europe/London", event.timeZone)
         // 19:30 in London in December is 19:30 UTC
         assertEquals(1_797_967_800_000L, event.startMillis)
@@ -100,8 +106,7 @@ class TicketCalendarEventsTest {
 
     @Test
     fun theLocalTimeAtTheVenueIsWrittenOnlyWhenThePhoneIsInAnotherZone() {
-        val details = mapOf(TicketDetailField.Venue to "O2 Arena", TicketDetailField.TimeZone to "Europe/London")
-        val ticket = ticket(TicketType.Concert, LocalTime(19, 30), details)
+        val ticket = ticket(TicketType.Concert, LocalTime(19, 30), journey = Journey(origin = TicketPlace(timeZone = "Europe/London")))
         assertEquals("19:30 Europe/London", TicketCalendarEvents.localTimeText(ticket, amsterdam))
         assertEquals(null, TicketCalendarEvents.localTimeText(ticket, london))
     }
