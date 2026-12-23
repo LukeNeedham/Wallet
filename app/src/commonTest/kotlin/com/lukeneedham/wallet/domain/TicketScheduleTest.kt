@@ -34,6 +34,7 @@ class TicketScheduleTest {
     fun aTicketMovesToThePreviousOnesWhenTheDayPasses() {
         val tomorrow = LocalDate(2026, 12, 23)
         assertEquals(listOf(1L), TicketSchedule.upcoming(tickets, tomorrow).map { it.id })
-        assertEquals(listOf(4L, 3L, 2L, 5L), TicketSchedule.previous(tickets, tomorrow).map { it.id })
+        // The most recent first: the evening of today before its morning
+        assertEquals(listOf(3L, 4L, 2L, 5L), TicketSchedule.previous(tickets, tomorrow).map { it.id })
     }
 }

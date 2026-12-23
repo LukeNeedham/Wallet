@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241zUgyjweL5WnH9Zo",
+  "description": "The unit tests of Wallet had never run in CI. Run for the first time (`./gradlew testDebugUnitTest`: 126 tests of `commonTest` and `androidUnitTest`), three failed; all compile and all 126 now pass.\n\n- **Real bug, `TicketTextParser`**: the time regex read the \"Am\" of \"22:00 Amsterdam\" as *am*, and as 22 is not an am hour the time was dropped, so a bus ticket \"22:00 Amsterdam Central Station\" got the arrival time as its time (and the wrong origin). The am or pm must now be a word of its own. This fixes `TicketTextParserTest` (an overnight journey is read from its departure) and `ImportViewModelTest` (the places of a journey and their time zones).\n- **Wrong test, `TicketScheduleTest`**: it expected the previous tickets of the same day in the wrong order; the most recent first puts the evening before the morning, which is what the code does.\n\nNo test was skipped, disabled or deleted. This PR does not have the `test` job yet: it comes with the sync of `ci-workflows` #141.",
+  "testing": [
+    "Import a bus ticket whose text has `22:00 Amsterdam Central Station` (for example a FlixBus boarding pass): the time is 22:00 and the place is Amsterdam Central Station, not the arrival.",
+    "Open the Previous tab with two tickets on the same past day, one at 09:00 and one at 19:00: the 19:00 one is first."
+  ]
+}
