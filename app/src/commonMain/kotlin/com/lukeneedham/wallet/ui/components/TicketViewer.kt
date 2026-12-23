@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicText
@@ -48,6 +49,8 @@ internal fun TicketViewer(
     pdfPages: List<ImageBitmap>?,
     renderPdfRegion: suspend (pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
     modifier: Modifier = Modifier,
+    /** The state of the pager of the PDF's pages: held by the caller to keep the page that is shown when the viewer leaves the screen. */
+    pagerState: PagerState = rememberPagerState { pdfPages?.size ?: 0 },
 ) {
     when (kind) {
         TicketKind.Image -> {
@@ -74,25 +77,34 @@ internal fun TicketViewer(
             pdfPages == null -> Message(text = stringResource(Res.string.loading), modifier = modifier)
             pdfPages.isEmpty() -> Message(text = stringResource(Res.string.ticket_pdf_failed), modifier = modifier)
             else -> {
-                val pagerState = rememberPagerState { pdfPages.size }
-                VerticalPager(state = pagerState, modifier = modifier.fillMaxSize()) { index ->
-                    val page = pdfPages[index]
-                    ZoomableBox(
-                        modifier = Modifier.fillMaxSize(),
-                        overlay = { zoom ->
-                            PdfSharpLayer(
-                                zoom = zoom,
-                                pageAspect = page.width.toFloat() / page.height,
-                                pageIndex = index,
-                                renderRegion = renderPdfRegion,
-                            )
-                        },
-                    ) {
-                        Image(
-                            bitmap = page,
-                            contentDescription = stringResource(Res.string.ticket_pdf_description, title, index + 1),
+                Box(modifier = modifier.fillMaxSize()) {
+                    VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { index ->
+                        val page = pdfPages[index]
+                        ZoomableBox(
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Fit,
+                            overlay = { zoom ->
+                                PdfSharpLayer(
+                                    zoom = zoom,
+                                    pageAspect = page.width.toFloat() / page.height,
+                                    pageIndex = index,
+                                    renderRegion = renderPdfRegion,
+                                )
+                            },
+                        ) {
+                            Image(
+                                bitmap = page,
+                                contentDescription = stringResource(Res.string.ticket_pdf_description, title, index + 1),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Fit,
+                            )
+                        }
+                    }
+                    if (pdfPages.size > 1) {
+                        PagerDots(
+                            count = pdfPages.size,
+                            current = pagerState.currentPage,
+                            isVertical = true,
+                            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
                         )
                     }
                 }

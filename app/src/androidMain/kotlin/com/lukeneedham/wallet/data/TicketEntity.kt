@@ -23,6 +23,10 @@ data class TicketEntity(
     val destinationZone: String? = null,
     val arrivalDate: String? = null,
     val arrivalTime: String? = null,
+    /** The tickets of the file, with their codes, as JSON (see `TicketPassesCodec`). */
+    @ColumnInfo(defaultValue = "[]") val passes: String = "[]",
+    /** The `uid` of the ticket; null only before the migration to version 6 has given every row one. */
+    val uid: String? = null,
     val date: String,
     val time: String?,
 )

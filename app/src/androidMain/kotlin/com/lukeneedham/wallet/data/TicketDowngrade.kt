@@ -52,6 +52,8 @@ object TicketDowngrade {
         "destinationZone TEXT",
         "arrivalDate TEXT",
         "arrivalTime TEXT",
+        "passes TEXT NOT NULL DEFAULT '[]'",
+        "uid TEXT",
         "date TEXT NOT NULL",
         "time TEXT",
     )

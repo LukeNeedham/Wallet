@@ -9,6 +9,6 @@ abstract class TicketDatabase : RoomDatabase() {
 
     companion object {
         /** The version of the schema. A new version needs a migration up, and `TicketDowngrade` must still describe the table. */
-        const val version = 4
+        const val version = 6
     }
 }

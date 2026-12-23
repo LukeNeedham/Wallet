@@ -18,6 +18,17 @@
     <string name="ticket_pdf_description">Ticket %1$s, page %2$d</string>
     <string name="ticket_pdf_failed">This PDF could not be shown.</string>
 
+    <string name="ticket_count">%1$d tickets</string>
+    <string name="ticket_holder_repeated">%1$s ×%2$d</string>
+    <string name="ticket_section_document">Ticket</string>
+    <string name="ticket_section_codes">Codes · %1$d</string>
+    <string name="code_kind_qr">QR code</string>
+    <string name="code_kind_barcode">Barcode</string>
+    <string name="code_position">%1$d of %2$d</string>
+    <string name="code_description">%1$s: %2$s</string>
+    <string name="code_failed">This code could not be shown.</string>
+    <string name="import_codes_found">Codes found: %1$d</string>
+
     <string name="date_format">%1$s %2$d %3$s %4$d</string>
     <string name="date_time_format">%1$s, %2$s</string>
     <string-array name="weekdays_short">
@@ -62,6 +73,7 @@
 
     <string name="group_travel">Travel</string>
     <string name="group_show">Show</string>
+    <string name="group_attraction">Attraction</string>
     <string name="group_other">Other</string>
     <string name="type_bus">Bus</string>
     <string name="type_train">Train</string>
@@ -69,14 +81,16 @@
     <string name="type_concert">Concert</string>
     <string name="type_theatre">Theatre</string>
     <string name="type_cinema">Cinema</string>
+    <string name="type_museum">Museum</string>
     <string name="type_other">Other</string>
 
-    <string name="ticket_type_when">%1$s · %2$s</string>
     <string name="detail_airline">Airline</string>
     <string name="detail_flight_number">Flight number</string>
     <string name="detail_operator">Operator</string>
     <string name="detail_platform">Platform</string>
     <string name="detail_duration">Duration</string>
+    <string name="detail_venue">Venue</string>
+    <string name="detail_address">Address</string>
     <string name="detail_duration_short">Duration</string>
     <string name="detail_format">%1$s: %2$s</string>
     <string name="detail_separator">%1$s · %2$s</string>
@@ -95,6 +109,9 @@
     <string name="journey_departs">Departs %1$s</string>
     <string name="journey_arrives">Arrives %1$s</string>
     <string name="map_action">Open in Google Maps</string>
+    <string name="calendar_action">Add to calendar</string>
+    <string name="calendar_missing">There is no calendar app on this phone to add the ticket to.</string>
+    <string name="calendar_event_description">Open the ticket in Wallet:\n%1$s</string>
 
     <string name="edit_action">Edit ticket</string>
     <string name="edit_title">Edit ticket</string>

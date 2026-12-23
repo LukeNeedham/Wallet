@@ -3,6 +3,7 @@ package com.lukeneedham.wallet.ui
 import androidx.compose.ui.graphics.ImageBitmap
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketKind
+import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketType
 
 data class ImportUiState(
@@ -30,6 +31,10 @@ data class ImportUiState(
     val isDateInvalid: Boolean = false,
     /** The time box holds something that is not a time. */
     val isTimeInvalid: Boolean = false,
+    /** The tickets of the file, one per person, with their QR codes and barcodes. */
+    val passes: List<TicketPass> = emptyList(),
+    /** The codes are still being looked for. */
+    val isReadingCodes: Boolean = true,
     val isSaving: Boolean = false,
     val hasSaveFailed: Boolean = false,
     val canSave: Boolean = false,

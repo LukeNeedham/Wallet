@@ -1,11 +1,16 @@
 package com.lukeneedham.wallet.ui
 
+import com.lukeneedham.wallet.domain.PageBox
+import com.lukeneedham.wallet.domain.TicketCode
+import com.lukeneedham.wallet.domain.TicketCodeKind
 import com.lukeneedham.wallet.domain.TicketDetailField
+import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.fakes.FakePdfPageRenderer
 import com.lukeneedham.wallet.fakes.FakePlaceLocator
 import com.lukeneedham.wallet.fakes.FakeTicketFiles
+import com.lukeneedham.wallet.fakes.FakeTicketCodeScanner
 import com.lukeneedham.wallet.fakes.FakeTicketImporter
 import com.lukeneedham.wallet.fakes.FakeTicketRepository
 import com.lukeneedham.wallet.fakes.FakeTicketTextExtractor
@@ -47,6 +52,7 @@ class ImportViewModelTest {
         text: String,
         importer: FakeTicketImporter = FakeTicketImporter(),
         locator: FakePlaceLocator = this.locator,
+        scanner: FakeTicketCodeScanner = FakeTicketCodeScanner(),
     ) = ImportViewModel(
         sourceUri = "content://shared/ticket",
         importer = importer,
@@ -56,6 +62,7 @@ class ImportViewModelTest {
         todayProvider = FakeTodayProvider(LocalDate(2026, 12, 22)),
         files = FakeTicketFiles(),
         placeLocator = locator,
+        codeScanner = scanner,
     )
 
     @Test
@@ -233,9 +240,41 @@ class ImportViewModelTest {
 
     @Test
     fun aTicketWithNoGuessIsOfTheTypeOther() = runTest {
-        val state = viewModel("Museum entry\n26 December 2026").uiState.first { it.extraction != ExtractionStatus.Reading }
+        val state = viewModel("Mystery entry\n26 December 2026").uiState.first { it.extraction != ExtractionStatus.Reading }
         assertEquals(TicketType.Other, state.type)
         assertFalse(state.isTypeDetected)
+    }
+
+    @Test
+    fun aMuseumTicketIsOfTheTypeMuseumAndItsTitleIsTheNameAboveTheDate() = runTest {
+        val state = viewModel("Join our membership scheme\nWilliamson Art Gallery\nYou Gotta Get A Gimmick:\nThe Paul O'Grady Story\nTuesday 29 December 2026 2:00 PM\nFlexible Timed Entry - 2:00 PM")
+            .uiState.first { it.extraction != ExtractionStatus.Reading }
+        assertEquals(TicketType.Museum, state.type)
+        assertEquals("You Gotta Get A Gimmick: The Paul O'Grady Story", state.title)
+        assertEquals("2026-12-29", state.dateText)
+        assertEquals("14:00", state.timeText)
+    }
+
+    private val code = TicketCode("abc", TicketCodeKind.Qr, 0, PageBox(0.1f, 0.1f, 0.3f, 0.2f))
+    private val passes = listOf(TicketPass("Luke Needham", listOf(code)), TicketPass("Sam Needham", listOf(code.copy(content = "def", pageIndex = 1))))
+
+    @Test
+    fun theTicketsAndCodesThatWereFoundAreSaved() = runTest {
+        val viewModel = viewModel("Hamilton\n26 December 2026", scanner = FakeTicketCodeScanner(passes))
+        val state = viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        assertEquals(passes, state.passes)
+        assertTrue(state.canSave)
+        viewModel.onSave()
+        advanceUntilIdle()
+        assertEquals(passes, repository.added.single().passes)
+    }
+
+    @Test
+    fun aFileWhoseCodesCannotBeReadCanStillBeSaved() = runTest {
+        val viewModel = viewModel("Hamilton\n26 December 2026", scanner = FakeTicketCodeScanner(failure = IllegalStateException("No scanner")))
+        val state = viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        assertTrue(state.passes.isEmpty())
+        assertTrue(state.canSave)
     }
 
     @Test

@@ -11,5 +11,6 @@ internal fun ticketTypeIcon(type: TicketType): ImageVector = when (type) {
     TicketType.Concert -> AppIcons.musicNote
     TicketType.Theatre -> AppIcons.star
     TicketType.Cinema -> AppIcons.movie
+    TicketType.Museum -> AppIcons.museum
     TicketType.Other -> AppIcons.ticket
 }

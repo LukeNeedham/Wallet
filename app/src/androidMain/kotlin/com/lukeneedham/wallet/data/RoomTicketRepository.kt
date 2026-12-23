@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import java.util.UUID
 
 /** [TicketRepository] kept in the Room database. */
 class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
@@ -27,6 +28,8 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = ticket.kind.name,
             type = ticket.type.name,
             details = TicketDetailsCodec.encode(ticket.details),
+            passes = TicketPassesCodec.encode(ticket.passes),
+            uid = UUID.randomUUID().toString(),
             originName = ticket.journey.origin.name,
             originAddress = ticket.journey.origin.address,
             originZone = ticket.journey.origin.timeZone,
@@ -48,6 +51,8 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = ticket.kind.name,
             type = ticket.type.name,
             details = TicketDetailsCodec.encode(ticket.details),
+            passes = TicketPassesCodec.encode(ticket.passes),
+            uid = ticket.uid.ifBlank { null },
             originName = ticket.journey.origin.name,
             originAddress = ticket.journey.origin.address,
             originZone = ticket.journey.origin.timeZone,
@@ -78,6 +83,8 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             kind = TicketKind.valueOf(row.kind),
             type = typeOf(row),
             details = TicketDetailsCodec.decode(row.details),
+            passes = TicketPassesCodec.decode(row.passes),
+            uid = row.uid.orEmpty(),
             journey = Journey(
                 origin = TicketPlace(row.originName.orEmpty(), row.originAddress.orEmpty(), row.originZone),
                 destination = TicketPlace(row.destinationName.orEmpty(), row.destinationAddress.orEmpty(), row.destinationZone),

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.wallet.data.PlaceLocator
 import com.lukeneedham.wallet.data.StagedTicket
+import com.lukeneedham.wallet.data.TicketCodeScanner
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TicketTextExtractor
 import com.lukeneedham.wallet.domain.Journey
@@ -13,6 +14,7 @@ import com.lukeneedham.wallet.domain.Ticket
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketDetailExtractor
 import com.lukeneedham.wallet.domain.TicketInput
+import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketTypeDetector
 import com.lukeneedham.wallet.domain.TicketType
 import kotlinx.coroutines.CancellationException
@@ -32,6 +34,7 @@ class EditViewModel(
     private val repository: TicketRepository,
     private val textExtractor: TicketTextExtractor,
     placeLocator: PlaceLocator,
+    private val codeScanner: TicketCodeScanner,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EditUiState())
@@ -46,6 +49,8 @@ class EditViewModel(
 
     private var original: Ticket? = null
 
+    /** The tickets of the file with their codes: as saved, or as found when the file is read again. */
+    private var passes: List<TicketPass> = emptyList()
 
     init {
         viewModelScope.launch { load() }
@@ -97,13 +102,22 @@ class EditViewModel(
         if (_uiState.value.reread == RereadStatus.Reading) return
         edit { it.copy(reread = RereadStatus.Reading) }
         viewModelScope.launch {
+            val staged = StagedTicket(fileName = ticket.fileName, kind = ticket.kind, suggestedTitle = null)
             val text = try {
-                textExtractor.extractText(StagedTicket(fileName = ticket.fileName, kind = ticket.kind, suggestedTitle = null))
+                textExtractor.extractText(staged)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Logger.e("Cannot read ticket $ticketId again", e)
                 ""
+            }
+            try {
+                passes = codeScanner.scan(staged)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The tickets that are saved stay
+                Logger.e("Cannot read the codes of ticket $ticketId again", e)
             }
             val detectedType = TicketTypeDetector.detect(text)
             edit { state ->
@@ -141,6 +155,7 @@ class EditViewModel(
                         details = state.type.detailFields
                             .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
                             .toMap(),
+                        passes = passes,
                         date = date,
                         time = TicketInput.parseTime(state.timeText),
                     ),
@@ -162,6 +177,7 @@ class EditViewModel(
             return
         }
         original = ticket
+        passes = ticket.passes
         edit {
             it.copy(
                 phase = EditPhase.Ready,

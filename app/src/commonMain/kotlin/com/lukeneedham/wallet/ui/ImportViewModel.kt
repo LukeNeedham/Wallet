@@ -8,6 +8,7 @@ import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.wallet.data.PdfPageRenderer
 import com.lukeneedham.wallet.data.PlaceLocator
 import com.lukeneedham.wallet.data.StagedTicket
+import com.lukeneedham.wallet.data.TicketCodeScanner
 import com.lukeneedham.wallet.data.TicketFiles
 import com.lukeneedham.wallet.data.TicketImporter
 import com.lukeneedham.wallet.data.TicketRepository
@@ -39,7 +40,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalTime
 
 /**
- * Takes the file that was shared, reads the title, the date and the time from it, and saves the ticket once the user has checked them.
+ * Takes the file that was shared, reads the title, the date, the time and the QR codes and barcodes from it, and saves the ticket once the user has checked them.
  * The copy of the file is deleted again when the user leaves without saving.
  */
 class ImportViewModel(
@@ -51,6 +52,7 @@ class ImportViewModel(
     private val todayProvider: TodayProvider,
     private val files: TicketFiles,
     placeLocator: PlaceLocator,
+    private val codeScanner: TicketCodeScanner,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ImportUiState())
@@ -136,6 +138,7 @@ class ImportViewModel(
                         date = date,
                         time = parseTime(state.timeText),
                         journey = if (state.type.hasJourney) JourneyFieldsLogic.toJourney(state.journey) else Journey(),
+                        passes = state.passes,
                         details = state.type.detailFields
                             .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
                             .toMap(),
@@ -193,6 +196,7 @@ class ImportViewModel(
             )
         }
         if (ticket.kind == TicketKind.Pdf) viewModelScope.launch { drawPages(ticket) }
+        viewModelScope.launch { readCodes(ticket) }
 
         val text = try {
             textExtractor.extractText(ticket)
@@ -251,6 +255,19 @@ class ImportViewModel(
         return details + found.filter { (field, _) -> details[field].isNullOrBlank() }
     }
 
+    /** Finds the tickets of the file and their codes. The ticket cannot be saved before this is done, or it would be saved without them. */
+    private suspend fun readCodes(ticket: StagedTicket) {
+        val passes = try {
+            codeScanner.scan(ticket)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Cannot read the codes of the ticket", e)
+            emptyList()
+        }
+        edit { it.copy(passes = passes, isReadingCodes = false) }
+    }
+
     private suspend fun drawPages(ticket: StagedTicket) {
         val pages = try {
             pdfPageRenderer.render(ticket.fileName, pageWidthPx, maxPages)
@@ -283,7 +300,7 @@ class ImportViewModel(
                 details = details,
                 isDateInvalid = changed.dateText.isNotBlank() && date == null,
                 isTimeInvalid = isTimeInvalid,
-                canSave = changed.phase == ImportPhase.Ready && !changed.isSaving &&
+                canSave = changed.phase == ImportPhase.Ready && !changed.isSaving && !changed.isReadingCodes &&
                     changed.title.isNotBlank() && date != null && !isTimeInvalid && !isJourneyInvalid,
             )
         }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.lukeneedham.wallet.domain.TicketDetailField
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.detail_address
 import com.lukeneedham.wallet.generated.resources.detail_airline
 import com.lukeneedham.wallet.generated.resources.detail_duration
 import com.lukeneedham.wallet.generated.resources.detail_duration_short
@@ -12,6 +13,7 @@ import com.lukeneedham.wallet.generated.resources.detail_format
 import com.lukeneedham.wallet.generated.resources.detail_operator
 import com.lukeneedham.wallet.generated.resources.detail_platform
 import com.lukeneedham.wallet.generated.resources.detail_separator
+import com.lukeneedham.wallet.generated.resources.detail_venue
 import org.jetbrains.compose.resources.stringResource
 
 /** The label of the box of [field]: `Platform`. */
@@ -23,6 +25,8 @@ internal fun ticketDetailLabel(field: TicketDetailField): String = stringResourc
         TicketDetailField.Operator -> Res.string.detail_operator
         TicketDetailField.Platform -> Res.string.detail_platform
         TicketDetailField.Duration -> Res.string.detail_duration
+        TicketDetailField.Venue -> Res.string.detail_venue
+        TicketDetailField.Address -> Res.string.detail_address
     },
 )
 

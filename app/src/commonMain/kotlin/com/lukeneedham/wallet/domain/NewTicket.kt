@@ -13,4 +13,5 @@ data class NewTicket(
     val time: LocalTime?,
     val details: Map<TicketDetailField, String> = emptyMap(),
     val journey: Journey = Journey(),
+    val passes: List<TicketPass> = emptyList(),
 )
