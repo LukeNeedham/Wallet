@@ -1,7 +1,9 @@
 package com.lukeneedham.wallet.domain
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,6 +19,29 @@ class TicketTextParserTest {
         assertEquals("Hamilton", found.title)
         assertEquals(LocalDate(2026, 12, 26), found.date)
         assertEquals(LocalTime(19, 30), found.time)
+    }
+
+    @Test
+    fun anOvernightJourneyIsReadFromItsDepartureOnceTheFirstDayIsOver() {
+        val text = "FlixBus\nBoarding pass\n22 December 2026\n22:00 Amsterdam Central Station\n23 December 2026\n09:10 London Victoria Coach Station"
+        // The evening it leaves
+        TicketTextParser.parse(text, today).let { found ->
+            assertEquals(LocalDate(2026, 12, 22), found.date)
+            assertEquals(LocalTime(22, 0), found.time)
+            assertEquals(LocalTime(9, 10), found.journey.arrivalTime)
+        }
+        // The next day, with the bus on its way: the departure is still the ticket's date, not the arrival
+        TicketTextParser.parse(text, LocalDate(2026, 12, 23)).let { found ->
+            assertEquals(LocalDate(2026, 12, 22), found.date)
+            assertEquals(LocalTime(22, 0), found.time)
+            assertEquals(LocalTime(9, 10), found.journey.arrivalTime)
+        }
+    }
+
+    @Test
+    fun aDateThatIsNotTheDayBeforeIsStillSkipped() {
+        val found = TicketTextParser.parse("FlixBus\nBought on 20 December 2026\n29 December 2026 22:00 Amsterdam\n09:10 London", today.plus(2, DateTimeUnit.DAY))
+        assertEquals(LocalDate(2026, 12, 29), found.date)
     }
 
     @Test

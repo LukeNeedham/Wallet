@@ -209,7 +209,8 @@ private fun PlaceField(
         ZoneField(
             label = stringResource(Res.string.journey_zone),
             selected = zone,
-            selectedText = zoneLabel ?: zone ?: stringResource(Res.string.journey_zone_unknown),
+            // The label of the ticket's own date and time when it has them, else the offset on the day the list shows
+            selectedText = zoneLabel ?: zones.firstOrNull { it.id == zone }?.label ?: zone ?: stringResource(Res.string.journey_zone_unknown),
             options = zones,
             onSelect = onZoneChange,
         )
