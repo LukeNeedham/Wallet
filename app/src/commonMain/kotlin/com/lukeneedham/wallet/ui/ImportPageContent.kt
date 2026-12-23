@@ -14,7 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +38,7 @@ import com.lukeneedham.wallet.generated.resources.import_save_failed
 import com.lukeneedham.wallet.generated.resources.import_title
 import com.lukeneedham.wallet.generated.resources.import_type_detected
 import com.lukeneedham.wallet.generated.resources.loading
+import com.lukeneedham.wallet.ui.components.ReadingIndicator
 import com.lukeneedham.wallet.ui.components.TicketForm
 import com.lukeneedham.wallet.ui.components.ticketPassesText
 import com.lukeneedham.wallet.ui.components.PageTopBar
@@ -84,7 +84,7 @@ internal fun ImportPageContent(
             ImportPhase.Failed -> Message(text = stringResource(Res.string.import_failed), modifier = Modifier.weight(1f))
             ImportPhase.Ready -> if (state.extraction == ExtractionStatus.Reading) {
                 // The form is not shown, so that nothing is typed into it and then replaced by what is read
-                Reading(modifier = Modifier.weight(1f))
+                ReadingIndicator(text = stringResource(Res.string.import_analyzing), modifier = Modifier.weight(1f))
             } else {
                 Box(
                     modifier = Modifier
@@ -213,29 +213,6 @@ private fun Fields(
                 ),
             )
         }
-    }
-}
-
-/** The ticket is being read: its text and a spinner, with no form. */
-@Composable
-private fun Reading(modifier: Modifier) {
-    val theme = AppTheme.current
-    Column(
-        modifier = modifier.fillMaxWidth().padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CircularProgressIndicator(color = theme.colors.accent.background)
-        BasicText(
-            text = stringResource(Res.string.import_analyzing),
-            style = TextStyle(
-                color = theme.colors.text.secondary,
-                fontFamily = theme.typefaces.body,
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                textAlign = TextAlign.Center,
-            ),
-        )
     }
 }
 
