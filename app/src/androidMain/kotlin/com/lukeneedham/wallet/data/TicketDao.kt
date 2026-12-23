@@ -16,4 +16,7 @@ interface TicketDao {
 
     @Update
     suspend fun update(ticket: TicketEntity)
+
+    @Query("DELETE FROM tickets WHERE id = :ticketId")
+    suspend fun delete(ticketId: Long)
 }

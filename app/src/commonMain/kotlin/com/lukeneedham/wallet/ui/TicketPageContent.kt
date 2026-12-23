@@ -12,6 +12,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,10 +37,16 @@ import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketPass
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.generated.resources.Res
+import com.lukeneedham.wallet.generated.resources.delete_action
+import com.lukeneedham.wallet.generated.resources.delete_cancel
+import com.lukeneedham.wallet.generated.resources.delete_confirm
+import com.lukeneedham.wallet.generated.resources.delete_message
+import com.lukeneedham.wallet.generated.resources.delete_title
 import com.lukeneedham.wallet.generated.resources.edit_action
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.generated.resources.ticket_not_found
 import com.lukeneedham.wallet.ui.components.AppIcons
+import com.lukeneedham.wallet.ui.components.ConfirmDialog
 import com.lukeneedham.wallet.ui.components.IconAction
 import com.lukeneedham.wallet.ui.components.JourneyPlaces
 import com.lukeneedham.wallet.ui.components.PageTopBar
@@ -62,11 +72,26 @@ internal fun TicketPageContent(
     state: TicketUiState,
     onBack: () -> Unit,
     onEdit: (ticketId: Long) -> Unit,
+    onDelete: () -> Unit,
     onOpenMap: (String) -> Unit,
     onAddToCalendar: () -> Unit,
     onRenderPdfRegion: suspend (pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
     val theme = AppTheme.current
+    var isConfirmingDelete by remember { mutableStateOf(false) }
+    if (isConfirmingDelete) {
+        ConfirmDialog(
+            title = stringResource(Res.string.delete_title),
+            message = stringResource(Res.string.delete_message),
+            confirmText = stringResource(Res.string.delete_confirm),
+            cancelText = stringResource(Res.string.delete_cancel),
+            onConfirm = {
+                isConfirmingDelete = false
+                onDelete()
+            },
+            onDismiss = { isConfirmingDelete = false },
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -93,6 +118,11 @@ internal fun TicketPageContent(
                 title = "",
                 onBack = onBack,
                 actions = {
+                    IconAction(
+                        icon = AppIcons.delete,
+                        contentDescription = stringResource(Res.string.delete_action),
+                        onClick = { isConfirmingDelete = true },
+                    )
                     IconAction(
                         icon = AppIcons.edit,
                         contentDescription = stringResource(Res.string.edit_action),
@@ -245,6 +275,7 @@ private fun Preview() {
             ),
             onBack = {},
             onEdit = {},
+            onDelete = {},
             onOpenMap = {},
             onAddToCalendar = {},
             onRenderPdfRegion = { _, _, _ -> null },
@@ -280,6 +311,7 @@ private fun PreviewCodes() {
             ),
             onBack = {},
             onEdit = {},
+            onDelete = {},
             onOpenMap = {},
             onAddToCalendar = {},
             onRenderPdfRegion = { _, _, _ -> null },
@@ -295,6 +327,7 @@ private fun PreviewLoading() {
             state = TicketUiState(),
             onBack = {},
             onEdit = {},
+            onDelete = {},
             onOpenMap = {},
             onAddToCalendar = {},
             onRenderPdfRegion = { _, _, _ -> null },

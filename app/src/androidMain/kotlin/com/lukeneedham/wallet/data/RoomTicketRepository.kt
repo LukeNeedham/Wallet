@@ -66,6 +66,8 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
         ),
     )
 
+    override suspend fun delete(ticketId: Long) = dao.delete(ticketId)
+
     /**
      * The type of a row. A type that this build does not know was written by a build of another branch: the ticket is shown as an Other
      * ticket instead of being hidden, and the row keeps its type until the ticket is saved again.

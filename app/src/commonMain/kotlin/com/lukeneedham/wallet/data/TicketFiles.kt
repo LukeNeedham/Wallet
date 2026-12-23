@@ -9,4 +9,7 @@ interface TicketFiles {
 
     /** The address of the file called [fileName], which an image loader can open. */
     fun uriOf(fileName: String): String
+
+    /** Deletes the file called [fileName], when it is there. */
+    fun delete(fileName: String)
 }

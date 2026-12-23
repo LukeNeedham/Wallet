@@ -153,7 +153,7 @@ private fun ClockDialog(
 
 /** A text button of the dialog, in the colour of the text. */
 @Composable
-private fun DialogAction(text: String, onClick: () -> Unit) {
+internal fun DialogAction(text: String, onClick: () -> Unit) {
     val theme = AppTheme.current
     BasicText(
         text = text,

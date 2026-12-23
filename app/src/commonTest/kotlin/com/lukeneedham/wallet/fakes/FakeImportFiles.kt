@@ -58,4 +58,10 @@ class FakeTicketFiles : TicketFiles {
     override fun uriOf(ticket: Ticket): String = uriOf(ticket.fileName)
 
     override fun uriOf(fileName: String): String = "file:///tickets/$fileName"
+
+    val deleted = mutableListOf<String>()
+
+    override fun delete(fileName: String) {
+        deleted += fileName
+    }
 }

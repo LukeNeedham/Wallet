@@ -18,10 +18,13 @@ import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.calendar_event_description
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -44,6 +47,11 @@ class TicketViewModel(
     val uiState: StateFlow<TicketUiState> = _uiState.asStateFlow()
 
     private var codesJob: Job? = null
+
+    private val deletedEvents = Channel<Unit>(Channel.BUFFERED)
+
+    /** Emits once, when the ticket and its file are deleted. */
+    val deleted: Flow<Unit> = deletedEvents.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -100,6 +108,23 @@ class TicketViewModel(
                 }
             }
             _uiState.update { it.copy(codeImages = pictures) }
+        }
+    }
+
+    /** Deletes the ticket and its file for good, so that the file can be imported again. */
+    fun delete() {
+        val ticket = _uiState.value.item?.ticket ?: return
+        viewModelScope.launch {
+            try {
+                repository.delete(ticket.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Cannot delete ticket ${ticket.id}", e)
+                return@launch
+            }
+            files.delete(ticket.fileName)
+            deletedEvents.send(Unit)
         }
     }
 

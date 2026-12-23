@@ -114,6 +114,11 @@
     <string name="calendar_event_description">Open the ticket in Wallet:\n%1$s</string>
 
     <string name="edit_action">Edit ticket</string>
+    <string name="delete_action">Delete ticket</string>
+    <string name="delete_title">Delete this ticket?</string>
+    <string name="delete_message">The ticket and its file are removed from this phone. You can import the file again afterwards.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
     <string name="edit_title">Edit ticket</string>
     <string name="edit_reread_action">Read the ticket again</string>
     <string name="edit_reread_reading">Reading the ticket…</string>
