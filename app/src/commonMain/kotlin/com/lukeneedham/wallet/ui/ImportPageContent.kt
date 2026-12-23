@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,10 @@ internal fun ImportPageContent(
         when (state.phase) {
             ImportPhase.Copying -> Message(text = stringResource(Res.string.loading), modifier = Modifier.weight(1f))
             ImportPhase.Failed -> Message(text = stringResource(Res.string.import_failed), modifier = Modifier.weight(1f))
-            ImportPhase.Ready -> {
+            ImportPhase.Ready -> if (state.extraction == ExtractionStatus.Reading) {
+                // The form is not shown, so that nothing is typed into it and then replaced by what is read
+                Reading(modifier = Modifier.weight(1f))
+            } else {
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -212,6 +216,29 @@ private fun Fields(
     }
 }
 
+/** The ticket is being read: its text and a spinner, with no form. */
+@Composable
+private fun Reading(modifier: Modifier) {
+    val theme = AppTheme.current
+    Column(
+        modifier = modifier.fillMaxWidth().padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator(color = theme.colors.accent.background)
+        BasicText(
+            text = stringResource(Res.string.import_analyzing),
+            style = TextStyle(
+                color = theme.colors.text.secondary,
+                fontFamily = theme.typefaces.body,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                textAlign = TextAlign.Center,
+            ),
+        )
+    }
+}
+
 @Composable
 private fun Message(text: String, modifier: Modifier) {
     val theme = AppTheme.current
@@ -247,6 +274,30 @@ private fun Preview() {
                 timeText = "19:30",
                 canSave = true,
             ),
+            onTitleChange = {},
+            onTypeChange = {},
+            onDetailChange = { _, _ -> },
+            onOriginChange = {},
+            onDestinationChange = {},
+            onArrivalDateChange = {},
+            onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
+            onOpenMap = {},
+            onDateChange = {},
+            onTimeChange = {},
+            onSave = {},
+            onBack = {},
+            onRenderPdfRegion = { _, _, _ -> null },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewReading() {
+    AppTheme {
+        ImportPageContent(
+            state = ImportUiState(phase = ImportPhase.Ready, kind = TicketKind.Pdf, extraction = ExtractionStatus.Reading),
             onTitleChange = {},
             onTypeChange = {},
             onDetailChange = { _, _ -> },
