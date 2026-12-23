@@ -2,6 +2,7 @@ package com.lukeneedham.wallet.di
 
 import com.lukeneedham.common.DebugKit
 import com.lukeneedham.wallet.data.SystemTodayProvider
+import com.lukeneedham.wallet.data.TicketLinkResolver
 import com.lukeneedham.wallet.data.TodayProvider
 import com.lukeneedham.wallet.ui.EditViewModel
 import com.lukeneedham.wallet.ui.ImportViewModel
@@ -18,10 +19,11 @@ object KoinModules {
 
     private val app = module {
         single<TodayProvider> { SystemTodayProvider() }
+        single { TicketLinkResolver(get()) }
         viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled) }
         viewModel { UpcomingViewModel(get(), get()) }
         viewModel { PreviousViewModel(get(), get()) }
-        viewModel { (ticketId: Long) -> TicketViewModel(ticketId, get(), get(), get(), get()) }
+        viewModel { (ticketId: Long) -> TicketViewModel(ticketId, get(), get(), get(), get(), get()) }
         viewModel { (ticketId: Long) -> EditViewModel(ticketId, get(), get(), get(), get()) }
         viewModel { (sourceUri: String) -> ImportViewModel(sourceUri, get(), get(), get(), get(), get(), get(), get(), get()) }
     }

@@ -84,7 +84,6 @@
     <string name="type_museum">Museum</string>
     <string name="type_other">Other</string>
 
-    <string name="ticket_type_when">%1$s · %2$s</string>
     <string name="detail_airline">Airline</string>
     <string name="detail_flight_number">Flight number</string>
     <string name="detail_operator">Operator</string>
@@ -104,6 +103,9 @@
     <string name="journey_departs">Departs %1$s</string>
     <string name="journey_arrives">Arrives %1$s</string>
     <string name="map_action">Open in Google Maps</string>
+    <string name="calendar_action">Add to calendar</string>
+    <string name="calendar_missing">There is no calendar app on this phone to add the ticket to.</string>
+    <string name="calendar_event_description">Open the ticket in Wallet:\n%1$s</string>
 
     <string name="edit_action">Edit ticket</string>
     <string name="edit_title">Edit ticket</string>

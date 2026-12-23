@@ -19,6 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.wallet.domain.PageBox
@@ -33,13 +36,13 @@ import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.edit_action
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.generated.resources.ticket_not_found
-import com.lukeneedham.wallet.generated.resources.ticket_type_when
 import com.lukeneedham.wallet.ui.components.AppIcons
 import com.lukeneedham.wallet.ui.components.IconAction
 import com.lukeneedham.wallet.ui.components.JourneyPlaces
 import com.lukeneedham.wallet.ui.components.PageTopBar
 import com.lukeneedham.wallet.ui.components.TicketCodesViewer
 import com.lukeneedham.wallet.ui.components.TicketSectionSwitch
+import com.lukeneedham.wallet.ui.components.TicketWhenRow
 import com.lukeneedham.wallet.ui.components.TicketVenue
 import com.lukeneedham.wallet.ui.components.TicketViewer
 import com.lukeneedham.wallet.ui.components.ticketDetailsText
@@ -60,6 +63,7 @@ internal fun TicketPageContent(
     onBack: () -> Unit,
     onEdit: (ticketId: Long) -> Unit,
     onOpenMap: (String) -> Unit,
+    onAddToCalendar: () -> Unit,
     onRenderPdfRegion: suspend (pageIndex: Int, fullWidthPx: Int, region: Rect) -> ImageBitmap?,
 ) {
     val theme = AppTheme.current
@@ -86,7 +90,7 @@ internal fun TicketPageContent(
         } else {
             val ticket = item.ticket
             PageTopBar(
-                title = ticket.title,
+                title = "",
                 onBack = onBack,
                 actions = {
                     IconAction(
@@ -96,13 +100,19 @@ internal fun TicketPageContent(
                     )
                 },
             )
-            Info(text = stringResource(Res.string.ticket_type_when, ticketTypeText(ticket.type), ticketWhenText(ticket.date, ticket.time)))
+            Heading(text = ticket.title)
+            Info(text = ticketTypeText(ticket.type))
+            TicketWhenRow(
+                whenText = ticketWhenText(ticket.date, ticket.time),
+                isCalendarMissing = state.isCalendarMissing,
+                onAddToCalendar = onAddToCalendar,
+            )
             if (ticket.type.hasVenue) {
                 TicketVenue(
                     name = ticket.details[TicketDetailField.Venue].orEmpty(),
                     address = ticket.details[TicketDetailField.Address].orEmpty(),
                     onOpenMap = onOpenMap,
-                    modifier = Modifier.padding(start = 72.dp, end = 8.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
                 )
             } else {
                 val detailsText = ticketDetailsText(ticket.type, ticket.details)
@@ -116,7 +126,7 @@ internal fun TicketPageContent(
                     departureDate = ticket.date,
                     departureTime = ticket.time,
                     onOpenMap = onOpenMap,
-                    modifier = Modifier.padding(start = 72.dp, end = 8.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
                 )
             }
             val hasCodes = ticket.passCodes.isNotEmpty()
@@ -177,6 +187,28 @@ private const val sectionPageCount = 2_000_000
 /** The page it starts at: in the middle, so that it can go either way, and even, which is the ticket. */
 private const val firstSectionPage = 1_000_000
 
+/** The title of the ticket, big and aligned to the left under the toolbar. */
+@Composable
+private fun Heading(text: String) {
+    val theme = AppTheme.current
+    BasicText(
+        text = text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+        style = TextStyle(
+            color = theme.colors.text.primary,
+            fontFamily = theme.typefaces.body,
+            fontSize = 28.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Start,
+        ),
+        maxLines = 3,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 /** A line of small text under the title. */
 @Composable
 private fun Info(text: String) {
@@ -185,7 +217,7 @@ private fun Info(text: String) {
         text = text,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 72.dp, end = 16.dp, bottom = 12.dp),
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         style = TextStyle(
             color = theme.colors.text.secondary,
             fontFamily = theme.typefaces.body,
@@ -214,6 +246,7 @@ private fun Preview() {
             onBack = {},
             onEdit = {},
             onOpenMap = {},
+            onAddToCalendar = {},
             onRenderPdfRegion = { _, _, _ -> null },
         )
     }
@@ -248,6 +281,7 @@ private fun PreviewCodes() {
             onBack = {},
             onEdit = {},
             onOpenMap = {},
+            onAddToCalendar = {},
             onRenderPdfRegion = { _, _, _ -> null },
         )
     }
@@ -262,6 +296,7 @@ private fun PreviewLoading() {
             onBack = {},
             onEdit = {},
             onOpenMap = {},
+            onAddToCalendar = {},
             onRenderPdfRegion = { _, _, _ -> null },
         )
     }

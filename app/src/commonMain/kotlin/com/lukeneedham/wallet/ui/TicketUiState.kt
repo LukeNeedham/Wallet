@@ -13,4 +13,6 @@ data class TicketUiState(
      * when that code could not be cut out of the file.
      */
     val codeImages: List<ImageBitmap?>? = null,
+    /** True after the button to add the ticket to the calendar was tapped and the phone has no calendar app to open. */
+    val isCalendarMissing: Boolean = false,
 )

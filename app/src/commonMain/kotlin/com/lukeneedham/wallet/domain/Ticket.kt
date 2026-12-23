@@ -18,6 +18,8 @@ data class Ticket(
     val journey: Journey = Journey(),
     /** The tickets that the file holds, one per person (a PDF of two tickets has two); empty when none was found or for a ticket saved before they were read. */
     val passes: List<TicketPass> = emptyList(),
+    /** A random id (a UUID) that is the same on every phone and never reused, unlike [id]: it is what the link of the ticket holds. Empty for a ticket not saved yet. */
+    val uid: String = "",
 ) {
     /** Every QR code and barcode of the file once, each with the name of the person it is for. */
     val passCodes: List<PassCode> get() = PassCodes.distinct(passes)

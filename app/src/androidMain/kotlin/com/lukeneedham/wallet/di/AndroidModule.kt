@@ -1,5 +1,6 @@
 package com.lukeneedham.wallet.di
 
+import com.lukeneedham.wallet.data.AndroidCalendarEventLauncher
 import com.lukeneedham.wallet.data.AndroidPdfPageRenderer
 import com.lukeneedham.wallet.data.AndroidTicketCodeImages
 import com.lukeneedham.wallet.data.AndroidTicketCodeScanner
@@ -7,6 +8,7 @@ import com.lukeneedham.wallet.data.AndroidTicketFiles
 import com.lukeneedham.wallet.data.AndroidTicketImages
 import com.lukeneedham.wallet.data.AndroidTicketImporter
 import com.lukeneedham.wallet.data.AndroidTicketTextExtractor
+import com.lukeneedham.wallet.data.CalendarEventLauncher
 import com.lukeneedham.wallet.data.PdfPageRenderer
 import com.lukeneedham.wallet.data.RoomTicketRepository
 import com.lukeneedham.wallet.data.TicketCodeImages
@@ -32,6 +34,7 @@ object AndroidModule {
         single<TicketTextExtractor> { AndroidTicketTextExtractor(androidContext(), get(), get()) }
         single { AndroidTicketImages(get()) }
         single<TicketCodeScanner> { AndroidTicketCodeScanner(get(), get()) }
+        single<CalendarEventLauncher> { AndroidCalendarEventLauncher(androidContext()) }
         single<TicketCodeImages> { AndroidTicketCodeImages(get(), get()) }
     }
 }
