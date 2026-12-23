@@ -8,9 +8,9 @@ enum class TicketType(val group: TicketGroup, val detailFields: List<TicketDetai
     Bus(TicketGroup.Travel, listOf(TicketDetailField.Operator, TicketDetailField.Duration)),
     Train(TicketGroup.Travel, listOf(TicketDetailField.Operator, TicketDetailField.Platform, TicketDetailField.Duration)),
     Flight(TicketGroup.Travel, listOf(TicketDetailField.Airline, TicketDetailField.FlightNumber, TicketDetailField.Duration)),
-    Concert(TicketGroup.Show, listOf(TicketDetailField.Duration)),
-    Theatre(TicketGroup.Show, listOf(TicketDetailField.Duration)),
-    Cinema(TicketGroup.Show, listOf(TicketDetailField.Duration)),
+    Concert(TicketGroup.Show, listOf(TicketDetailField.Venue, TicketDetailField.Address, TicketDetailField.Duration)),
+    Theatre(TicketGroup.Show, listOf(TicketDetailField.Venue, TicketDetailField.Address, TicketDetailField.Duration)),
+    Cinema(TicketGroup.Show, listOf(TicketDetailField.Venue, TicketDetailField.Address, TicketDetailField.Duration)),
     Museum(TicketGroup.Attraction, listOf(TicketDetailField.Venue, TicketDetailField.Address)),
     Other(TicketGroup.Other, emptyList()),
     ;

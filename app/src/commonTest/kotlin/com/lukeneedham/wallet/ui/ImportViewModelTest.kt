@@ -206,15 +206,44 @@ class ImportViewModelTest {
     }
 
     @Test
-    fun aLengthThatTheUserWroteIsNotReplacedByTheOneWorkedOut() = runTest {
+    fun theLengthOfAJourneyIsAlwaysWorkedOutFromTheTwoTimes() = runTest {
         val viewModel = viewModel("Train\nPlatform 4\n26 December 2026\n08:00 Leeds\n10:00 York")
         viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
         advanceUntilIdle()
         assertEquals("2h", viewModel.uiState.value.details[TicketDetailField.Duration])
 
-        viewModel.onDetailChange(TicketDetailField.Duration, "about 2h")
         viewModel.onArrivalTimeChange("10:30")
-        assertEquals("about 2h", viewModel.uiState.value.details[TicketDetailField.Duration])
+        assertEquals("2h 30m", viewModel.uiState.value.details[TicketDetailField.Duration])
+    }
+
+    @Test
+    fun aTimeZoneThatTheUserPicksReplacesTheOneThatWasFound() = runTest {
+        val locator = FakePlaceLocator(mapOf("Leeds" to "Europe/London"))
+        val viewModel = viewModel("Train\nPlatform 4\n26 December 2026\n08:00 Leeds", locator = locator)
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        advanceUntilIdle()
+
+        viewModel.onZoneChange(JourneyEnd.Origin, "Europe/Paris")
+        advanceUntilIdle()
+
+        assertEquals("Europe/Paris", viewModel.uiState.value.journey.originZone)
+    }
+
+    @Test
+    fun aTicketThatIsNotAJourneyFindsItsTimeZoneFromItsVenueAndSavesIt() = runTest {
+        val locator = FakePlaceLocator(mapOf("Slatey Rd, Prenton" to "Europe/London"))
+        val viewModel = viewModel("Gallery\n26 December 2026 14:00", locator = locator)
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        viewModel.onTypeChange(TicketType.Museum)
+        viewModel.onDetailChange(TicketDetailField.Address, "Slatey Rd, Prenton")
+        advanceUntilIdle()
+        assertEquals("Europe/London", viewModel.uiState.value.journey.originZone)
+
+        // The user can still change it, and it is what is saved
+        viewModel.onZoneChange(JourneyEnd.Origin, "Europe/Paris")
+        viewModel.onSave()
+        advanceUntilIdle()
+        assertEquals("Europe/Paris", repository.added.single().journey.origin.timeZone)
     }
 
     @Test

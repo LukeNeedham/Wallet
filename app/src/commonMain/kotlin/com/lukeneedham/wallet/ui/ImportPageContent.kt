@@ -38,6 +38,7 @@ import com.lukeneedham.wallet.generated.resources.import_save_failed
 import com.lukeneedham.wallet.generated.resources.import_title
 import com.lukeneedham.wallet.generated.resources.import_type_detected
 import com.lukeneedham.wallet.generated.resources.loading
+import com.lukeneedham.wallet.ui.components.ReadingIndicator
 import com.lukeneedham.wallet.ui.components.TicketForm
 import com.lukeneedham.wallet.ui.components.ticketPassesText
 import com.lukeneedham.wallet.ui.components.PageTopBar
@@ -61,6 +62,7 @@ internal fun ImportPageContent(
     onDestinationChange: (String) -> Unit,
     onArrivalDateChange: (String) -> Unit,
     onArrivalTimeChange: (String) -> Unit,
+    onZoneChange: (JourneyEnd, String) -> Unit,
     onOpenMap: (String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
@@ -80,7 +82,10 @@ internal fun ImportPageContent(
         when (state.phase) {
             ImportPhase.Copying -> Message(text = stringResource(Res.string.loading), modifier = Modifier.weight(1f))
             ImportPhase.Failed -> Message(text = stringResource(Res.string.import_failed), modifier = Modifier.weight(1f))
-            ImportPhase.Ready -> {
+            ImportPhase.Ready -> if (state.extraction == ExtractionStatus.Reading) {
+                // The form is not shown, so that nothing is typed into it and then replaced by what is read
+                ReadingIndicator(text = stringResource(Res.string.import_analyzing), modifier = Modifier.weight(1f))
+            } else {
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -106,6 +111,7 @@ internal fun ImportPageContent(
                     onDestinationChange = onDestinationChange,
                     onArrivalDateChange = onArrivalDateChange,
                     onArrivalTimeChange = onArrivalTimeChange,
+                    onZoneChange = onZoneChange,
                     onOpenMap = onOpenMap,
                     onDateChange = onDateChange,
                     onTimeChange = onTimeChange,
@@ -132,6 +138,7 @@ private fun Fields(
     onDestinationChange: (String) -> Unit,
     onArrivalDateChange: (String) -> Unit,
     onArrivalTimeChange: (String) -> Unit,
+    onZoneChange: (JourneyEnd, String) -> Unit,
     onOpenMap: (String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
@@ -189,6 +196,7 @@ private fun Fields(
             onDestinationChange = onDestinationChange,
             onArrivalDateChange = onArrivalDateChange,
             onArrivalTimeChange = onArrivalTimeChange,
+            onZoneChange = onZoneChange,
             onOpenMap = onOpenMap,
             onDateChange = onDateChange,
             onTimeChange = onTimeChange,
@@ -250,6 +258,31 @@ private fun Preview() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
+            onOpenMap = {},
+            onDateChange = {},
+            onTimeChange = {},
+            onSave = {},
+            onBack = {},
+            onRenderPdfRegion = { _, _, _ -> null },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewReading() {
+    AppTheme {
+        ImportPageContent(
+            state = ImportUiState(phase = ImportPhase.Ready, kind = TicketKind.Pdf, extraction = ExtractionStatus.Reading),
+            onTitleChange = {},
+            onTypeChange = {},
+            onDetailChange = { _, _ -> },
+            onOriginChange = {},
+            onDestinationChange = {},
+            onArrivalDateChange = {},
+            onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},
@@ -273,6 +306,7 @@ private fun PreviewFailed() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},

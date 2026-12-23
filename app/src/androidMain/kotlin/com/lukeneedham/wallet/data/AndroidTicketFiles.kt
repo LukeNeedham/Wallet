@@ -2,6 +2,7 @@ package com.lukeneedham.wallet.data
 
 import android.content.Context
 import android.net.Uri
+import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.wallet.domain.Ticket
 import java.io.File
 
@@ -19,4 +20,9 @@ class AndroidTicketFiles(context: Context) : TicketFiles {
     override fun uriOf(ticket: Ticket): String = uriOf(ticket.fileName)
 
     override fun uriOf(fileName: String): String = Uri.fromFile(fileOf(fileName)).toString()
+
+    override fun delete(fileName: String) {
+        val file = fileOf(fileName)
+        if (file.exists() && !file.delete()) Logger.w("Could not delete the ticket file $fileName")
+    }
 }

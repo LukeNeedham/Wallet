@@ -11,7 +11,7 @@ import kotlin.time.ExperimentalTime
 
 /**
  * Turns a ticket into the event to add to the calendar. It starts at the ticket's date and time in the time zone of the place the ticket is
- * at (the start of a journey; the venue has no zone, so the zone of the phone), and ends at the arrival of a journey, or an hour later. A
+ * at (the start of a journey, or the venue; the zone of the phone when the ticket has none), and ends at the arrival of a journey, or an hour later. A
  * ticket with no time is an all-day event.
  */
 @OptIn(ExperimentalTime::class)
@@ -36,7 +36,7 @@ object TicketCalendarEvents {
                 description = description,
             )
         }
-        val originZone = zoneOrNull(ticket.journey.origin.timeZone).takeIf { ticket.type.hasJourney } ?: deviceZone
+        val originZone = zoneOrNull(ticket.journey.origin.timeZone) ?: deviceZone
         val start = LocalDateTime(ticket.date, time).toInstant(originZone).toEpochMilliseconds()
         return CalendarEvent(
             title = ticket.title,
@@ -47,6 +47,16 @@ object TicketCalendarEvents {
             location = location,
             description = description,
         )
+    }
+
+    /**
+     * The start of [ticket] as it is on the clock where the ticket is, `14:00 Europe/London`, for a calendar app that shows the event in the
+     * zone of the phone whatever zone the event has. Null when the ticket has no time, no known zone, or is in the zone of the phone.
+     */
+    fun localTimeText(ticket: Ticket, deviceZone: TimeZone): String? {
+        val time = ticket.time ?: return null
+        val zone = placeZone(ticket)?.takeIf { it != deviceZone } ?: return null
+        return "${time.toString().take(5)} ${zone.id}"
     }
 
     /** Where a journey arrives, when the ticket says and it is after the start. */
@@ -65,6 +75,9 @@ object TicketCalendarEvents {
         ticket.type.hasJourney -> listOf(ticket.journey.origin.name, ticket.journey.origin.address)
         else -> emptyList()
     }.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
+
+    /** The zone of where the ticket starts: the origin of a journey, or the venue; null when the ticket has none or it is not known. */
+    private fun placeZone(ticket: Ticket): TimeZone? = zoneOrNull(ticket.journey.origin.timeZone)
 
     private fun zoneOrNull(id: String?): TimeZone? {
         if (id.isNullOrBlank()) return null

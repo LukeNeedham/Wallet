@@ -34,7 +34,8 @@ internal fun ticketDetailLabel(field: TicketDetailField): String = stringResourc
 @Composable
 internal fun ticketDetailsText(type: TicketType, details: Map<TicketDetailField, String>): String {
     var text = ""
-    for (field in type.detailFields) {
+    // The venue has its own place on the ticket page
+    for (field in type.detailFields - setOf(TicketDetailField.Venue, TicketDetailField.Address)) {
         val value = details[field]?.takeIf { it.isNotBlank() } ?: continue
         val label = if (field == TicketDetailField.Duration) stringResource(Res.string.detail_duration_short) else ticketDetailLabel(field)
         val part = stringResource(Res.string.detail_format, label, value)

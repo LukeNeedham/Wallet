@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.lukeneedham.wallet.BuildConfig
 
 /** Builds the app's database. Koin only calls it. */
 object TicketDatabaseFactory {
@@ -50,8 +51,18 @@ object TicketDatabaseFactory {
         }
     }
 
-    fun create(context: Context): TicketDatabase =
-        Room.databaseBuilder(context, TicketDatabase::class.java, databaseName)
+    /**
+     * The downgrade is for testing branches that were installed one over the other, so only a debug build has it: a release build that meets
+     * a newer database keeps Room's crash, which loses nothing, instead of dropping the data that it does not know. A debug build copies the
+     * database aside before it drops anything ([TicketDatabaseBackup]).
+     */
+    fun create(context: Context): TicketDatabase {
+        val builder = Room.databaseBuilder(context, TicketDatabase::class.java, databaseName)
             .addMigrations(addType, addDetails, addJourney, addPasses, addUid)
-            .build()
+        if (BuildConfig.DEBUG) {
+            TicketDatabaseBackup.backUpIfNewer(context, databaseName, TicketDatabase.version)
+            builder.addMigrations(*TicketDowngrade.migrations())
+        }
+        return builder.build()
+    }
 }

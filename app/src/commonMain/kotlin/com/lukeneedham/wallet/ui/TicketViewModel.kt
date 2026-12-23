@@ -16,12 +16,16 @@ import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketLink
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.calendar_event_description
+import com.lukeneedham.wallet.generated.resources.calendar_event_local_time
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -44,6 +48,11 @@ class TicketViewModel(
     val uiState: StateFlow<TicketUiState> = _uiState.asStateFlow()
 
     private var codesJob: Job? = null
+
+    private val deletedEvents = Channel<Unit>(Channel.BUFFERED)
+
+    /** Emits once, when the ticket and its file are deleted. */
+    val deleted: Flow<Unit> = deletedEvents.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -103,12 +112,33 @@ class TicketViewModel(
         }
     }
 
+    /** Deletes the ticket and its file for good, so that the file can be imported again. */
+    fun delete() {
+        val ticket = _uiState.value.item?.ticket ?: return
+        viewModelScope.launch {
+            try {
+                repository.delete(ticket.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Cannot delete ticket ${ticket.id}", e)
+                return@launch
+            }
+            files.delete(ticket.fileName)
+            deletedEvents.send(Unit)
+        }
+    }
+
     /** Opens the calendar app on an event for the ticket, with the link that opens the ticket in the app in its description. */
     fun addToCalendar() {
         val ticket = _uiState.value.item?.ticket ?: return
         viewModelScope.launch {
             val description = getString(Res.string.calendar_event_description, TicketLink.url(ticket.uid))
-            val event = TicketCalendarEvents.of(ticket, description, TimeZone.currentSystemDefault())
+            val deviceZone = TimeZone.currentSystemDefault()
+            // Some calendar apps show the event in the zone of the phone: the time at the place is written in the description
+            val localTime = TicketCalendarEvents.localTimeText(ticket, deviceZone)
+                ?.let { getString(Res.string.calendar_event_local_time, it) }
+            val event = TicketCalendarEvents.of(ticket, listOfNotNull(localTime, description).joinToString("\n\n"), deviceZone)
             _uiState.update { it.copy(isCalendarMissing = !calendar.add(event)) }
         }
     }

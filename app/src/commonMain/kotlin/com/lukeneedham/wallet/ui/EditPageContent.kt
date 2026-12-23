@@ -34,6 +34,7 @@ import com.lukeneedham.wallet.ui.components.AppIcons
 import com.lukeneedham.wallet.ui.components.FilledButton
 import com.lukeneedham.wallet.ui.components.IconAction
 import com.lukeneedham.wallet.ui.components.PageTopBar
+import com.lukeneedham.wallet.ui.components.ReadingIndicator
 import com.lukeneedham.wallet.ui.components.TicketForm
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -50,6 +51,7 @@ internal fun EditPageContent(
     onDestinationChange: (String) -> Unit,
     onArrivalDateChange: (String) -> Unit,
     onArrivalTimeChange: (String) -> Unit,
+    onZoneChange: (JourneyEnd, String) -> Unit,
     onOpenMap: (String) -> Unit,
     onDateChange: (String) -> Unit,
     onTimeChange: (String) -> Unit,
@@ -81,7 +83,10 @@ internal fun EditPageContent(
         when (state.phase) {
             EditPhase.Loading -> Message(text = stringResource(Res.string.loading), modifier = Modifier.weight(1f))
             EditPhase.NotFound -> Message(text = stringResource(Res.string.ticket_not_found), modifier = Modifier.weight(1f))
-            EditPhase.Ready -> {
+            EditPhase.Ready -> if (state.reread == RereadStatus.Reading) {
+                // The form is not shown while the ticket is read again, so that nothing typed is replaced by what is read
+                ReadingIndicator(text = stringResource(Res.string.edit_reread_reading), modifier = Modifier.weight(1f))
+            } else {
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -117,6 +122,7 @@ internal fun EditPageContent(
                         onDestinationChange = onDestinationChange,
                         onArrivalDateChange = onArrivalDateChange,
                         onArrivalTimeChange = onArrivalTimeChange,
+                        onZoneChange = onZoneChange,
                         onOpenMap = onOpenMap,
                         onDateChange = onDateChange,
                         onTimeChange = onTimeChange,
@@ -148,7 +154,7 @@ internal fun EditPageContent(
 @Composable
 private fun rereadText(status: RereadStatus): String? = when (status) {
     RereadStatus.Idle -> null
-    RereadStatus.Reading -> stringResource(Res.string.edit_reread_reading)
+    RereadStatus.Reading -> null
     RereadStatus.Done -> stringResource(Res.string.edit_reread_done)
     RereadStatus.NothingFound -> stringResource(Res.string.edit_reread_nothing)
 }
@@ -196,6 +202,7 @@ private fun Preview() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},
@@ -236,6 +243,31 @@ private fun PreviewRead() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
+            onOpenMap = {},
+            onDateChange = {},
+            onTimeChange = {},
+            onReread = {},
+            onSave = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewReading() {
+    AppTheme {
+        EditPageContent(
+            state = EditUiState(phase = EditPhase.Ready, title = "Bus Ams to London", reread = RereadStatus.Reading),
+            onTitleChange = {},
+            onTypeChange = {},
+            onDetailChange = { _, _ -> },
+            onOriginChange = {},
+            onDestinationChange = {},
+            onArrivalDateChange = {},
+            onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},
@@ -259,6 +291,7 @@ private fun PreviewNotFound() {
             onDestinationChange = {},
             onArrivalDateChange = {},
             onArrivalTimeChange = {},
+            onZoneChange = { _, _ -> },
             onOpenMap = {},
             onDateChange = {},
             onTimeChange = {},

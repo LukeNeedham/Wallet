@@ -24,6 +24,7 @@ fun EditPage(ticketId: Long, onDone: () -> Unit, onBack: () -> Unit) {
         onDestinationChange = viewModel::onDestinationChange,
         onArrivalDateChange = viewModel::onArrivalDateChange,
         onArrivalTimeChange = viewModel::onArrivalTimeChange,
+        onZoneChange = viewModel::onZoneChange,
         onOpenMap = onOpenMap,
         onDateChange = viewModel::onDateChange,
         onTimeChange = viewModel::onTimeChange,

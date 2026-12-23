@@ -66,6 +66,16 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
         ),
     )
 
+    override suspend fun delete(ticketId: Long) = dao.delete(ticketId)
+
+    /**
+     * The type of a row. A type that this build does not know was written by a build of another branch: the ticket is shown as an Other
+     * ticket instead of being hidden, and the row keeps its type until the ticket is saved again.
+     */
+    private fun typeOf(row: TicketEntity): TicketType =
+        TicketType.entries.firstOrNull { it.name == row.type }
+            ?: TicketType.Other.also { Logger.w("Ticket ${row.id} has the unknown type ${row.type}: shown as ${it.name}") }
+
     /** A row that cannot be read is logged and left out, so that one bad row never hides the other tickets. */
     private fun toTicket(row: TicketEntity): Ticket? = try {
         Ticket(
@@ -73,7 +83,7 @@ class RoomTicketRepository(database: TicketDatabase) : TicketRepository {
             title = row.title,
             fileName = row.fileName,
             kind = TicketKind.valueOf(row.kind),
-            type = TicketType.valueOf(row.type),
+            type = typeOf(row),
             details = TicketDetailsCodec.decode(row.details),
             passes = TicketPassesCodec.decode(row.passes),
             uid = row.uid.orEmpty(),
