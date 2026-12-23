@@ -16,6 +16,7 @@ import com.lukeneedham.wallet.domain.TicketKind
 import com.lukeneedham.wallet.domain.TicketLink
 import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.calendar_event_description
+import com.lukeneedham.wallet.generated.resources.calendar_event_local_time
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,7 +109,11 @@ class TicketViewModel(
         val ticket = _uiState.value.item?.ticket ?: return
         viewModelScope.launch {
             val description = getString(Res.string.calendar_event_description, TicketLink.url(ticket.uid))
-            val event = TicketCalendarEvents.of(ticket, description, TimeZone.currentSystemDefault())
+            val deviceZone = TimeZone.currentSystemDefault()
+            // Some calendar apps show the event in the zone of the phone: the time at the place is written in the description
+            val localTime = TicketCalendarEvents.localTimeText(ticket, deviceZone)
+                ?.let { getString(Res.string.calendar_event_local_time, it) }
+            val event = TicketCalendarEvents.of(ticket, listOfNotNull(localTime, description).joinToString("\n\n"), deviceZone)
             _uiState.update { it.copy(isCalendarMissing = !calendar.add(event)) }
         }
     }

@@ -49,6 +49,16 @@ object TicketCalendarEvents {
         )
     }
 
+    /**
+     * The start of [ticket] as it is on the clock where the ticket is, `14:00 Europe/London`, for a calendar app that shows the event in the
+     * zone of the phone whatever zone the event has. Null when the ticket has no time, no known zone, or is in the zone of the phone.
+     */
+    fun localTimeText(ticket: Ticket, deviceZone: TimeZone): String? {
+        val time = ticket.time ?: return null
+        val zone = placeZone(ticket)?.takeIf { it != deviceZone } ?: return null
+        return "${time.toString().take(5)} ${zone.id}"
+    }
+
     /** Where a journey arrives, when the ticket says and it is after the start. */
     private fun arrivalMillis(ticket: Ticket, originZone: TimeZone, start: Long): Long? {
         if (!ticket.type.hasJourney) return null

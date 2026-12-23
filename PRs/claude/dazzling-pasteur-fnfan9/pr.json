@@ -1,12 +1,13 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj277v1Y3jxfHvnWqSAv",
-  "description": "Every event ticket now reads its time zone from where it is, not from the phone. A concert in London seen from Amsterdam starts at 19:30 London time in the calendar.\n\n- Concert, theatre and cinema tickets now have a **Venue** and an **Address**, like a museum ticket, filled from the ticket's text.\n- The time zone of the venue is looked up from its address (then its name), the same way as for the places of a bus, train or flight, and is kept with the ticket.\n- The calendar event starts in the zone of the venue; with no venue or no zone found it falls back to the phone's zone, as before.\n- The ticket page shows the venue and the details (such as the length) of a show together.\n- A venue's time zone is searched from its address and postcode (and the name together with the address), never from its bare name, which can match a place in another country.",
+  "description": "Every event ticket now reads its time zone from where it is, not from the phone. A concert in London seen from Amsterdam starts at 19:30 London time in the calendar.\n\n- Concert, theatre and cinema tickets now have a **Venue** and an **Address**, like a museum ticket, filled from the ticket's text.\n- The time zone of the venue is looked up from its address (then its name), the same way as for the places of a bus, train or flight, and is kept with the ticket.\n- The calendar event starts in the zone of the venue; with no venue or no zone found it falls back to the phone's zone, as before.\n- The ticket page shows the venue and the details (such as the length) of a show together.\n- A venue's time zone is searched from its address and postcode (and the name together with the address), never from its bare name, which can match a place in another country.\n- When the venue is in another time zone than the phone, the calendar event's description starts with the local time at the venue (`19:30 Europe/London`), because some calendar apps show the event in the zone of the phone.",
   "testing": [
     "Import a concert, theatre or cinema ticket whose text has a venue and an address: the Venue and Address boxes are filled",
     "Edit a concert ticket and change the address to one in another country; save, then add the ticket to the calendar and check the event is in the time zone of that place",
     "Open a museum ticket and add it to the calendar: it still starts in the time zone of its venue",
     "Open a bus, train or flight ticket and add it to the calendar: it still starts in the time zone of its origin",
-    "Open a concert ticket: the venue with its map pin and the length are both shown"
+    "Open a concert ticket: the venue with its map pin and the length are both shown",
+    "Add a ticket of a venue in another time zone than the phone to the calendar: the event description starts with the local time at the venue and its time zone"
   ]
 }

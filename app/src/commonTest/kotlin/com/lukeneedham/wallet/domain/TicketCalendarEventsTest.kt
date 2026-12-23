@@ -97,4 +97,12 @@ class TicketCalendarEventsTest {
         val event = TicketCalendarEvents.of(ticket(TicketType.Cinema, LocalTime(20, 0)), "text", amsterdam)
         assertEquals("Europe/Amsterdam", event.timeZone)
     }
+
+    @Test
+    fun theLocalTimeAtTheVenueIsWrittenOnlyWhenThePhoneIsInAnotherZone() {
+        val details = mapOf(TicketDetailField.Venue to "O2 Arena", TicketDetailField.TimeZone to "Europe/London")
+        val ticket = ticket(TicketType.Concert, LocalTime(19, 30), details)
+        assertEquals("19:30 Europe/London", TicketCalendarEvents.localTimeText(ticket, amsterdam))
+        assertEquals(null, TicketCalendarEvents.localTimeText(ticket, london))
+    }
 }

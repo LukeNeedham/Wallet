@@ -106,6 +106,7 @@
     <string name="map_action">Open in Google Maps</string>
     <string name="calendar_action">Add to calendar</string>
     <string name="calendar_missing">There is no calendar app on this phone to add the ticket to.</string>
+    <string name="calendar_event_local_time">Local time at the venue: %1$s</string>
     <string name="calendar_event_description">Open the ticket in Wallet:\n%1$s</string>
 
     <string name="edit_action">Edit ticket</string>
