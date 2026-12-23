@@ -28,7 +28,8 @@ object TicketTextParser {
         RegexOption.IGNORE_CASE,
     )
 
-    private val clockTime = Regex("""(?<![\d:.])([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\s*(am|pm)?(?![\d:])""", RegexOption.IGNORE_CASE)
+    // The am or pm is a word of its own: the "Am" of "22:00 Amsterdam" is not a meridiem, which would make the time invalid and lose it
+    private val clockTime = Regex("""(?<![\d:.])([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*(am|pm)\b)?(?![\d:])""", RegexOption.IGNORE_CASE)
     private val hourTime = Regex("""(?<![\d:.])(1[0-2]|0?[1-9])\s*(am|pm)\b""", RegexOption.IGNORE_CASE)
 
     private val timeOrDateOnly = Regex("""^[\d\s:./\-,apm]*$""", RegexOption.IGNORE_CASE)
