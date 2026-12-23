@@ -14,7 +14,6 @@ import com.lukeneedham.wallet.data.TicketImporter
 import com.lukeneedham.wallet.data.TicketRepository
 import com.lukeneedham.wallet.data.TicketTextExtractor
 import com.lukeneedham.wallet.data.TodayProvider
-import com.lukeneedham.wallet.domain.Journey
 import com.lukeneedham.wallet.domain.JourneyExtractor
 import com.lukeneedham.wallet.domain.NewTicket
 import com.lukeneedham.wallet.domain.TicketDetailExtractor
@@ -93,6 +92,11 @@ class ImportViewModel(
 
     fun onDetailChange(field: TicketDetailField, value: String) {
         edit { it.copy(details = it.details + (field to value)) }
+        // The venue of a ticket that is not a journey says where its time zone is: the zone found for the old venue is no longer right
+        if (!_uiState.value.type.hasJourney && (field == TicketDetailField.Venue || field == TicketDetailField.Address)) {
+            edit { it.copy(journey = it.journey.withZone(JourneyEnd.Origin, null)) }
+            lookup(JourneyEnd.Origin, afterTyping = true)
+        }
     }
 
     fun onOriginChange(name: String) {
@@ -137,7 +141,7 @@ class ImportViewModel(
                         type = state.type,
                         date = date,
                         time = parseTime(state.timeText),
-                        journey = if (state.type.hasJourney) JourneyFieldsLogic.toJourney(state.journey) else Journey(),
+                        journey = if (state.type.hasJourney) JourneyFieldsLogic.toJourney(state.journey) else JourneyFieldsLogic.toZoneOnly(state.journey),
                         passes = state.passes,
                         details = state.type.detailFields
                             .mapNotNull { field -> state.details[field]?.trim()?.takeIf { it.isNotEmpty() }?.let { field to it } }
@@ -234,7 +238,7 @@ class ImportViewModel(
 
     private fun lookup(end: JourneyEnd, afterTyping: Boolean) {
         val state = _uiState.value
-        zoneLookup.start(end, state.journey.place(end), state.type, afterTyping) { zone ->
+        zoneLookup.start(end, JourneyFieldsLogic.placeOf(state.type, state.details, state.journey, end), state.type, afterTyping) { zone ->
             edit { it.copy(journey = it.journey.withZone(end, zone)) }
         }
     }
@@ -242,9 +246,8 @@ class ImportViewModel(
     /** Looks for the time zone of each place of the journey that has a name and no zone yet. */
     private fun lookupMissingZones() {
         val state = _uiState.value
-        if (!state.type.hasJourney) return
-        JourneyEnd.entries.forEach { end ->
-            val place = state.journey.place(end)
+        JourneyFieldsLogic.endsOf(state.type).forEach { end ->
+            val place = JourneyFieldsLogic.placeOf(state.type, state.details, state.journey, end)
             if (!place.isEmpty && place.timeZone == null) lookup(end, afterTyping = false)
         }
     }

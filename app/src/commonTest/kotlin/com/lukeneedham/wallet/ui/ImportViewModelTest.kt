@@ -230,6 +230,23 @@ class ImportViewModelTest {
     }
 
     @Test
+    fun aTicketThatIsNotAJourneyFindsItsTimeZoneFromItsVenueAndSavesIt() = runTest {
+        val locator = FakePlaceLocator(mapOf("Slatey Rd, Prenton" to "Europe/London"))
+        val viewModel = viewModel("Gallery\n26 December 2026 14:00", locator = locator)
+        viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }
+        viewModel.onTypeChange(TicketType.Museum)
+        viewModel.onDetailChange(TicketDetailField.Address, "Slatey Rd, Prenton")
+        advanceUntilIdle()
+        assertEquals("Europe/London", viewModel.uiState.value.journey.originZone)
+
+        // The user can still change it, and it is what is saved
+        viewModel.onZoneChange(JourneyEnd.Origin, "Europe/Paris")
+        viewModel.onSave()
+        advanceUntilIdle()
+        assertEquals("Europe/Paris", repository.added.single().journey.origin.timeZone)
+    }
+
+    @Test
     fun anArrivalThatIsNotATimeCannotBeSaved() = runTest {
         val viewModel = viewModel("Train\nPlatform 4\n26 December 2026")
         viewModel.uiState.first { it.extraction != ExtractionStatus.Reading }

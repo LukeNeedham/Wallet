@@ -32,6 +32,15 @@ class TicketCalendarEventsTest {
     }
 
     @Test
+    fun aShowThatHasATimeZoneStartsInIt() {
+        val journey = Journey(origin = TicketPlace(timeZone = "Europe/London"))
+        val event = TicketCalendarEvents.of(ticket(TicketType.Theatre, LocalTime(19, 30), journey = journey), "text", amsterdam)
+        // 19:30 in London in December is 19:30 UTC
+        assertEquals("Europe/London", event.timeZone)
+        assertEquals(1_797_967_800_000L, event.startMillis)
+    }
+
+    @Test
     fun aTicketWithNoTimeIsAnAllDayEventInUtc() {
         val event = TicketCalendarEvents.of(ticket(TicketType.Other, null), "text", amsterdam)
         assertTrue(event.isAllDay)

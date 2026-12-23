@@ -121,6 +121,17 @@ internal fun TicketForm(
             onValueChange = onTimeChange,
             error = if (isTimeInvalid) stringResource(Res.string.import_time_invalid) else null,
         )
+        if (!type.hasJourney && (dateText.isNotBlank() || timeText.isNotBlank())) {
+            // A ticket with a date or a time has the zone they are in, found from its venue when it has one and always to be changed
+            ZoneField(
+                label = stringResource(Res.string.journey_zone),
+                selected = journey.originZone,
+                selectedText = originZones.firstOrNull { it.id == journey.originZone }?.label
+                    ?: journey.originZone ?: stringResource(Res.string.journey_zone_unknown),
+                options = originZones,
+                onSelect = { onZoneChange(JourneyEnd.Origin, it) },
+            )
+        }
         if (type.hasJourney) {
             PlaceField(
                 label = stringResource(Res.string.journey_field_destination),
