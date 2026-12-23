@@ -13,6 +13,7 @@ import com.lukeneedham.wallet.generated.resources.detail_format
 import com.lukeneedham.wallet.generated.resources.detail_operator
 import com.lukeneedham.wallet.generated.resources.detail_platform
 import com.lukeneedham.wallet.generated.resources.detail_separator
+import com.lukeneedham.wallet.generated.resources.detail_time_zone
 import com.lukeneedham.wallet.generated.resources.detail_venue
 import org.jetbrains.compose.resources.stringResource
 
@@ -27,6 +28,7 @@ internal fun ticketDetailLabel(field: TicketDetailField): String = stringResourc
         TicketDetailField.Duration -> Res.string.detail_duration
         TicketDetailField.Venue -> Res.string.detail_venue
         TicketDetailField.Address -> Res.string.detail_address
+        TicketDetailField.TimeZone -> Res.string.detail_time_zone
     },
 )
 
@@ -34,7 +36,8 @@ internal fun ticketDetailLabel(field: TicketDetailField): String = stringResourc
 @Composable
 internal fun ticketDetailsText(type: TicketType, details: Map<TicketDetailField, String>): String {
     var text = ""
-    for (field in type.detailFields) {
+    // The venue has its own place on the ticket page
+    for (field in type.detailFields - setOf(TicketDetailField.Venue, TicketDetailField.Address)) {
         val value = details[field]?.takeIf { it.isNotBlank() } ?: continue
         val label = if (field == TicketDetailField.Duration) stringResource(Res.string.detail_duration_short) else ticketDetailLabel(field)
         val part = stringResource(Res.string.detail_format, label, value)

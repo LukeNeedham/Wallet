@@ -79,4 +79,22 @@ class TicketCalendarEventsTest {
         val event = TicketCalendarEvents.of(ticket(TicketType.Museum, LocalTime(14, 0), details), "text", london)
         assertEquals("Williamson Art Gallery, Slatey Rd, Oxton, Birkenhead CH43 4UE", event.location)
     }
+
+    @Test
+    fun aVenueTicketStartsInTheZoneOfItsVenueNotOfThePhone() {
+        val details = mapOf(
+            TicketDetailField.Venue to "O2 Arena",
+            TicketDetailField.TimeZone to "Europe/London",
+        )
+        val event = TicketCalendarEvents.of(ticket(TicketType.Concert, LocalTime(19, 30), details), "text", amsterdam)
+        assertEquals("Europe/London", event.timeZone)
+        // 19:30 in London in December is 19:30 UTC
+        assertEquals(1_797_967_800_000L, event.startMillis)
+    }
+
+    @Test
+    fun aVenueWithAnUnknownZoneFallsBackToThePhone() {
+        val event = TicketCalendarEvents.of(ticket(TicketType.Cinema, LocalTime(20, 0)), "text", amsterdam)
+        assertEquals("Europe/Amsterdam", event.timeZone)
+    }
 }

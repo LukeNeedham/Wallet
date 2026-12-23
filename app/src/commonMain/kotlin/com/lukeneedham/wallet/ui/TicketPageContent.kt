@@ -114,10 +114,9 @@ internal fun TicketPageContent(
                     onOpenMap = onOpenMap,
                     modifier = Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
                 )
-            } else {
-                val detailsText = ticketDetailsText(ticket.type, ticket.details)
-                if (detailsText.isNotEmpty()) Info(text = detailsText)
             }
+            val detailsText = ticketDetailsText(ticket.type, ticket.details)
+            if (detailsText.isNotEmpty()) Info(text = detailsText)
             val passesText = ticketPassesText(ticket.passes)
             if (passesText.isNotEmpty()) Info(text = passesText)
             if (ticket.type.hasJourney) {

@@ -91,6 +91,7 @@
     <string name="detail_duration">Duration</string>
     <string name="detail_venue">Venue</string>
     <string name="detail_address">Address</string>
+    <string name="detail_time_zone">Time zone</string>
     <string name="detail_duration_short">Duration</string>
     <string name="detail_format">%1$s: %2$s</string>
     <string name="detail_separator">%1$s · %2$s</string>
