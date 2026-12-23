@@ -15,7 +15,7 @@ object TicketSchedule {
     fun upcoming(tickets: List<Ticket>, today: LocalDate): List<Ticket> =
         tickets.filter { !isPrevious(it, today) }.sortedWith(soonestFirst)
 
-    /** The tickets of before today, the most recent first. */
+    /** The tickets of before today, the most recent first: on the same day the later time comes before the earlier one. */
     fun previous(tickets: List<Ticket>, today: LocalDate): List<Ticket> =
         tickets.filter { isPrevious(it, today) }.sortedWith(soonestFirst.reversed())
 

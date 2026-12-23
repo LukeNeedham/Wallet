@@ -1,0 +1,8 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241zUgyjweL5WnH9Zo",
+  "description": "A comment-only change that makes CI run the new `android / test` job for real. The sync PR that brought the job into Wallet changed only workflow files, so the job was skipped there; a PR that touches a Kotlin source file is the first that runs it.\n\nThe change documents the order of `TicketSchedule.previous` (the most recent first, so on the same day the later time comes before the earlier one), which is what `TicketScheduleTest` checks. No behaviour changes.",
+  "testing": [
+    "Open the Previous tab with two tickets on the same past day, one at 09:00 and one at 19:00: the 19:00 one is first, as before."
+  ]
+}
