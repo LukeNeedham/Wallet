@@ -5,7 +5,7 @@ kotlin = "2.2.21"
 ksp = "2.2.21-2.0.4"
 compose-plugin = "1.10.3"
 # The shared library. This entry is the only place its version lives: ci-workflows bumps it by auto-merge PRs
-common = "2.4.0"
+common = "2.4.1"
 activityCompose = "1.13.0"
 koin = "4.2.2"
 navigation3 = "1.1.1"
