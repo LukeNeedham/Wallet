@@ -25,7 +25,7 @@ import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * The two ends of a journey, to read: each place with when the ticket leaves it or arrives there, in the time zone of the place, and

@@ -38,7 +38,7 @@ import com.lukeneedham.wallet.generated.resources.code_position
 import com.lukeneedham.wallet.generated.resources.loading
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Only the QR codes and barcodes of a ticket, one to a page (swipe up and down, with dots at the side), each under the name of the person it is for.

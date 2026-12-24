@@ -39,7 +39,7 @@ import com.lukeneedham.wallet.generated.resources.journey_zone_close
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** A time zone to pick: its id (`Europe/London`) and what is shown for it, with its distance from UTC (`Europe/London (UTC+00:00)`). */
 internal class ZoneOption(val id: String, val label: String)

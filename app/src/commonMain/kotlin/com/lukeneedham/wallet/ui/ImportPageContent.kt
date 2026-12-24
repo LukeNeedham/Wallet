@@ -46,7 +46,7 @@ import com.lukeneedham.wallet.ui.components.FilledButton
 import com.lukeneedham.wallet.ui.components.TicketViewer
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * All of the page's UI: the ticket at the top, to zoom and compare, and below it what was read from it, to check and fix.
