@@ -17,7 +17,7 @@ import com.lukeneedham.wallet.generated.resources.Res
 import com.lukeneedham.wallet.generated.resources.map_action
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** The place of a ticket that is at a venue (a museum): its [name] and [address], with a pin that opens it in Google Maps through [onOpenMap]. Nothing when both are empty. */
 @Composable

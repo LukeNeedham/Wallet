@@ -26,7 +26,7 @@ import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** One ticket in a list: the day in a badge, then what it is and when. */
 @Composable

@@ -38,7 +38,7 @@ import com.lukeneedham.wallet.ui.components.ReadingIndicator
 import com.lukeneedham.wallet.ui.components.TicketForm
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI: every field of the ticket, to change, and Save below them. `internal`: the screenshots of the app use it too. */
 @Composable

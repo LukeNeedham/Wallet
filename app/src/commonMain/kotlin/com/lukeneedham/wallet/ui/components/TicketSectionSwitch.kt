@@ -25,7 +25,7 @@ import com.lukeneedham.wallet.generated.resources.ticket_section_document
 import com.lukeneedham.wallet.ui.TicketSection
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** Two buttons to choose what the card of a ticket shows: the ticket as it was shared, or only its [codeCount] QR codes and barcodes. */
 @Composable

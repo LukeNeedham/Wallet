@@ -20,7 +20,7 @@ import com.lukeneedham.wallet.generated.resources.history_action
 import com.lukeneedham.wallet.generated.resources.settings_action
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * A top app bar: the way back as an arrow when [onBack] is given, the [title], and [actions] at the end, which are icon buttons

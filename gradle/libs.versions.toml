@@ -24,6 +24,7 @@ ktor = "3.6.3"
 okhttp = "5.4.0"
 
 [libraries]
+compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-plugin" }
 common = { module = "com.lukeneedham:common", version.ref = "common" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }

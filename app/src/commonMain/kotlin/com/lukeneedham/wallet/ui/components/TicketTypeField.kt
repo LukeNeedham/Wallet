@@ -35,7 +35,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.lukeneedham.wallet.domain.TicketGroup
 import com.lukeneedham.wallet.domain.TicketType
 import com.lukeneedham.wallet.ui.theme.AppTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * A drop-down to pick the type of a ticket, with its [label] above it. The menu lists the types under the name of their group

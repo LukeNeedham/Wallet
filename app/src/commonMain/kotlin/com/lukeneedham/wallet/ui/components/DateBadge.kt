@@ -19,7 +19,7 @@ import com.lukeneedham.wallet.generated.resources.months_short
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringArrayResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** The month and the day of [date] in a tinted block, to find a ticket by when it is at a glance. */
 @Composable

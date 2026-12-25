@@ -41,7 +41,7 @@ import com.lukeneedham.wallet.generated.resources.time_picker_ok
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * A box for a time of day: the user types the digits on a number keyboard (`1930` becomes `19:30`), or picks the time on the clock

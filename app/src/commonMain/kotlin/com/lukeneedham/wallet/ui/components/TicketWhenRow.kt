@@ -17,7 +17,7 @@ import com.lukeneedham.wallet.generated.resources.calendar_action
 import com.lukeneedham.wallet.generated.resources.calendar_missing
 import com.lukeneedham.wallet.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * When the ticket is ([whenText], `Tue 22 Dec 2026, 19:30`), with an icon button at the right edge that adds the ticket to the calendar
